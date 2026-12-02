@@ -1,0 +1,52 @@
+# ----------------------------------------------------------------------------
+# Dependencias externas / repositorios clonados / toolchains locais
+# ----------------------------------------------------------------------------
+/contiki/
+/contiki-aloha/
+/toolchain/
+/exemplos_professor/
+/projeto-final/
+
+# ----------------------------------------------------------------------------
+# Artefatos de compilacao Contiki / Zolertia Z1 / Cooja
+# ----------------------------------------------------------------------------
+simulacao/obj_z1*/
+simulacao/build_z1/
+simulacao/*.z1
+simulacao/*.co
+simulacao/*.a
+simulacao/*.map
+simulacao/symbols.c
+simulacao/symbols.h
+simulacao/COOJA.log
+simulacao/COOJA.testlog
+
+# ----------------------------------------------------------------------------
+# Temporarios de compilacao LaTeX / Beamer
+# ----------------------------------------------------------------------------
+*.aux
+*.log
+!simulacao/resultados/seeds/*.log
+*.nav
+*.out
+*.snm
+*.toc
+*.vrb
+*.fdb_latexmk
+*.fls
+*.synctex.gz
+*.bbl
+*.blg
+
+# ----------------------------------------------------------------------------
+# Python / cache / notas locais / pacotes zip gerados
+# ----------------------------------------------------------------------------
+**/__pycache__/
+*.pyc
+.venv/
+note.txt
+PLANO_DE_IMPLEMENTACAO.md
+SENSOR AQUATICO.pdf
+instalar_msp430.sh
+*.zip
+.DS_Store
