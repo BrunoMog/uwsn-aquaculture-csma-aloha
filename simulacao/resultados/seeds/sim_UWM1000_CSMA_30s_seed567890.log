@@ -1,0 +1,224 @@
+Random seed: 567890
+914579 [ID:5] MAC 05:00:00:00:00:00:00:00 Contiki-32b5b17 started. Node id is set to 5.
+920718 [ID:5] nullsec CSMA ContikiMAC, channel check rate 8 Hz, radio channel 26
+924259 [ID:5] Starting 'Processo do No Sensor de Piscicultura'
+932632 [ID:5] [SENSOR INIT] No Sensor ID=5 iniciado (intervalo=30 s, modem=LinkQuest_UWM1000, mac=CSMA, rdc=ContikiMAC, hw_cca=1)
+1040548 [ID:4] Rime started with address 4.0
+1048021 [ID:4] MAC 04:00:00:00:00:00:00:00 Contiki-32b5b17 started. Node id is set to 4.
+1054160 [ID:4] nullsec CSMA ContikiMAC, channel check rate 8 Hz, radio channel 26
+1057701 [ID:4] Starting 'Processo do No Sensor de Piscicultura'
+1066074 [ID:4] [SENSOR INIT] No Sensor ID=4 iniciado (intervalo=30 s, modem=LinkQuest_UWM1000, mac=CSMA, rdc=ContikiMAC, hw_cca=1)
+1143957 [ID:1] Rime started with address 1.0
+1151431 [ID:1] MAC 01:00:00:00:00:00:00:00 Contiki-32b5b17 started. Node id is set to 1.
+1157568 [ID:1] nullsec CSMA ContikiMAC, channel check rate 8 Hz, radio channel 26
+1160533 [ID:1] Starting 'Processo do No Coletor (Sink)'
+1169681 [ID:1] [SINK INIT] Inicializando No Coletor (Sink) na borda do tanque (modem=LinkQuest_UWM1000, mac=CSMA, rdc=ContikiMAC, hw_cca=1)...
+1175411 [ID:1] [SINK READY] Sink pronto para receber pacotes dos nos sensores.
+1235251 [ID:6] Rime started with address 6.0
+1242724 [ID:6] MAC 06:00:00:00:00:00:00:00 Contiki-32b5b17 started. Node id is set to 6.
+1248863 [ID:6] nullsec CSMA ContikiMAC, channel check rate 8 Hz, radio channel 26
+1252404 [ID:6] Starting 'Processo do No Sensor de Piscicultura'
+1260777 [ID:6] [SENSOR INIT] No Sensor ID=6 iniciado (intervalo=30 s, modem=LinkQuest_UWM1000, mac=CSMA, rdc=ContikiMAC, hw_cca=1)
+1355621 [ID:3] Rime started with address 3.0
+1363094 [ID:3] MAC 03:00:00:00:00:00:00:00 Contiki-32b5b17 started. Node id is set to 3.
+1369233 [ID:3] nullsec CSMA ContikiMAC, channel check rate 8 Hz, radio channel 26
+1372774 [ID:3] Starting 'Processo do No Sensor de Piscicultura'
+1381147 [ID:3] [SENSOR INIT] No Sensor ID=3 iniciado (intervalo=30 s, modem=LinkQuest_UWM1000, mac=CSMA, rdc=ContikiMAC, hw_cca=1)
+1739795 [ID:2] Rime started with address 2.0
+1747268 [ID:2] MAC 02:00:00:00:00:00:00:00 Contiki-32b5b17 started. Node id is set to 2.
+1753407 [ID:2] nullsec CSMA ContikiMAC, channel check rate 8 Hz, radio channel 26
+1756948 [ID:2] Starting 'Processo do No Sensor de Piscicultura'
+1765321 [ID:2] [SENSOR INIT] No Sensor ID=2 iniciado (intervalo=30 s, modem=LinkQuest_UWM1000, mac=CSMA, rdc=ContikiMAC, hw_cca=1)
+26170081 [ID:4] [SENSOR TX] node=4 seq=0 time=3314 temp=28.12 ph=6.81 turb=34 clor=37 cdom=13 energy_uJ=691 tx_ms=0 rx_ms=0 sleep_ms=86 cpu_ms=1 lpm_ms=85 mac_req=0 mac_att=0 mac_ok=0 mac_noack=0 mac_col=0 mac_rex=0 mac_drop=0
+26171901 [ID:4] #L 6 1
+26279947 [ID:5] [SENSOR TX] node=5 seq=0 time=3345 temp=28.37 ph=8.00 turb=21 clor=15 cdom=28 energy_uJ=3671 tx_ms=0 rx_ms=1 sleep_ms=327 cpu_ms=1 lpm_ms=328 mac_req=0 mac_att=0 mac_ok=0 mac_noack=0 mac_col=0 mac_rex=0 mac_drop=0
+26281730 [ID:5] #L 1 1
+26291649 [ID:1] [SINK RECV] total=1 node=4 seq=0 hops=2 latency_ms=23 temp=28.12 ph=6.81 turb=34 clor=37 cdom=13 energy_node_uJ=691
+26635981 [ID:3] [SENSOR TX] node=3 seq=0 time=3333 temp=28.64 ph=7.61 turb=24 clor=13 cdom=15 energy_uJ=6431 tx_ms=0 rx_ms=6 sleep_ms=229 cpu_ms=1 lpm_ms=234 mac_req=0 mac_att=0 mac_ok=0 mac_noack=0 mac_col=0 mac_rex=0 mac_drop=0
+26637763 [ID:3] #L 5 1
+26668836 [ID:1] [SINK RECV] total=2 node=5 seq=0 hops=1 latency_ms=164 temp=28.37 ph=8.00 turb=21 clor=15 cdom=28 energy_node_uJ=3671
+26767439 [ID:6] [SENSOR TX] node=6 seq=0 time=3365 temp=28.78 ph=7.31 turb=35 clor=34 cdom=14 energy_uJ=151328 tx_ms=59 rx_ms=41 sleep_ms=348 cpu_ms=103 lpm_ms=344 mac_req=0 mac_att=1 mac_ok=1 mac_noack=0 mac_col=0 mac_rex=0 mac_drop=0
+26768416 [ID:6] #L 1 1
+26861502 [ID:2] [SENSOR TX] node=2 seq=0 time=3313 temp=26.26 ph=7.44 turb=22 clor=14 cdom=30 energy_uJ=629 tx_ms=0 rx_ms=0 sleep_ms=78 cpu_ms=1 lpm_ms=78 mac_req=0 mac_att=0 mac_ok=0 mac_noack=0 mac_col=0 mac_rex=0 mac_drop=0
+26863322 [ID:2] #L 4 1
+27669582 [ID:1] [SINK RECV] total=3 node=6 seq=0 hops=1 latency_ms=1007 temp=28.78 ph=7.31 turb=35 clor=34 cdom=14 energy_node_uJ=151328
+27791010 [ID:1] [SINK RECV] total=4 node=2 seq=0 hops=3 latency_ms=1531 temp=26.26 ph=7.44 turb=22 clor=14 cdom=30 energy_node_uJ=629
+31195155 [ID:1] [SINK ENERGY] node=1 time=3944 energy_uJ=1394510 tx_ms=528 rx_ms=406 sleep_ms=4066 cpu_ms=965 lpm_ms=4035 mac_req=4 mac_att=11 mac_ok=4 mac_noack=4 mac_col=3 mac_rex=7 mac_drop=0
+33167842 [ID:1] [SINK RECV] total=5 node=3 seq=0 hops=2 latency_ms=6757 temp=28.64 ph=7.61 turb=24 clor=13 cdom=15 energy_node_uJ=6431
+36211135 [ID:1] [SINK ENERGY] node=1 time=4586 energy_uJ=1691542 tx_ms=632 rx_ms=473 sleep_ms=8911 cpu_ms=1210 lpm_ms=8805 mac_req=6 mac_att=15 mac_ok=6 mac_noack=4 mac_col=5 mac_rex=9 mac_drop=0
+41226829 [ID:1] [SINK ENERGY] node=1 time=5228 energy_uJ=1752551 tx_ms=632 rx_ms=501 sleep_ms=13898 cpu_ms=1233 lpm_ms=13798 mac_req=6 mac_att=15 mac_ok=6 mac_noack=4 mac_col=5 mac_rex=9 mac_drop=0
+46242457 [ID:1] [SINK ENERGY] node=1 time=5870 energy_uJ=1813561 tx_ms=632 rx_ms=529 sleep_ms=18886 cpu_ms=1256 lpm_ms=18791 mac_req=6 mac_att=15 mac_ok=6 mac_noack=4 mac_col=5 mac_rex=9 mac_drop=0
+51258098 [ID:1] [SINK ENERGY] node=1 time=6512 energy_uJ=1874571 tx_ms=632 rx_ms=557 sleep_ms=23874 cpu_ms=1280 lpm_ms=23783 mac_req=6 mac_att=15 mac_ok=6 mac_noack=4 mac_col=5 mac_rex=9 mac_drop=0
+56158822 [ID:5] [SENSOR TX] node=5 seq=1 time=7169 temp=27.82 ph=6.52 turb=41 clor=21 cdom=28 energy_uJ=1937964 tx_ms=660 rx_ms=510 sleep_ms=29033 cpu_ms=1176 lpm_ms=29027 mac_req=6 mac_att=14 mac_ok=4 mac_noack=5 mac_col=5 mac_rex=8 mac_drop=2
+56273717 [ID:1] [SINK ENERGY] node=1 time=7154 energy_uJ=1935581 tx_ms=632 rx_ms=585 sleep_ms=28861 cpu_ms=1303 lpm_ms=28776 mac_req=6 mac_att=15 mac_ok=6 mac_noack=4 mac_col=5 mac_rex=9 mac_drop=0
+56506404 [ID:3] [SENSOR TX] node=3 seq=1 time=7156 temp=26.53 ph=8.27 turb=43 clor=11 cdom=19 energy_uJ=1060437 tx_ms=282 rx_ms=345 sleep_ms=29474 cpu_ms=517 lpm_ms=29585 mac_req=3 mac_att=5 mac_ok=2 mac_noack=2 mac_col=1 mac_rex=2 mac_drop=1
+56534077 [ID:4] [SENSOR TX] node=4 seq=1 time=7200 temp=28.51 ph=6.70 turb=45 clor=30 cdom=16 energy_uJ=1240753 tx_ms=375 rx_ms=335 sleep_ms=29736 cpu_ms=705 lpm_ms=29741 mac_req=5 mac_att=7 mac_ok=5 mac_noack=1 mac_col=1 mac_rex=2 mac_drop=0
+56564489 [ID:6] [SENSOR TX] node=6 seq=1 time=7179 temp=26.99 ph=8.14 turb=36 clor=28 cdom=22 energy_uJ=993949 tx_ms=257 rx_ms=322 sleep_ms=29665 cpu_ms=537 lpm_ms=29707 mac_req=5 mac_att=6 mac_ok=6 mac_noack=0 mac_col=0 mac_rex=0 mac_drop=0
+56918066 [ID:1] [SINK RECV] total=6 node=6 seq=1 hops=1 latency_ms=460 temp=26.99 ph=8.14 turb=36 clor=28 cdom=22 energy_node_uJ=993949
+57042729 [ID:1] [SINK RECV] total=7 node=4 seq=1 hops=2 latency_ms=414 temp=28.51 ph=6.70 turb=45 clor=30 cdom=16 energy_node_uJ=1240753
+57186265 [ID:2] [SENSOR TX] node=2 seq=1 time=7194 temp=26.34 ph=7.16 turb=49 clor=38 cdom=17 energy_uJ=751551 tx_ms=175 rx_ms=214 sleep_ms=30010 cpu_ms=366 lpm_ms=30033 mac_req=3 mac_att=3 mac_ok=3 mac_noack=0 mac_col=0 mac_rex=0 mac_drop=0
+57542283 [ID:1] [SINK RECV] total=8 node=2 seq=1 hops=3 latency_ms=960 temp=26.34 ph=7.16 turb=49 clor=38 cdom=17 energy_node_uJ=751551
+61290945 [ID:1] [SINK ENERGY] node=1 time=7796 energy_uJ=2264684 tx_ms=733 rx_ms=703 sleep_ms=33658 cpu_ms=1552 lpm_ms=33541 mac_req=9 mac_att=19 mac_ok=9 mac_noack=4 mac_col=6 mac_rex=10 mac_drop=0
+63417628 [ID:1] [SINK RECV] total=9 node=5 seq=1 hops=1 latency_ms=7031 temp=27.82 ph=6.52 turb=41 clor=21 cdom=28 energy_node_uJ=1937964
+63670364 [ID:1] [SINK RECV] total=10 node=3 seq=1 hops=2 latency_ms=7390 temp=26.53 ph=8.27 turb=43 clor=11 cdom=19 energy_node_uJ=1060437
+66313957 [ID:1] [SINK ENERGY] node=1 time=8439 energy_uJ=3056282 tx_ms=1026 rx_ms=927 sleep_ms=38164 cpu_ms=2107 lpm_ms=38011 mac_req=11 mac_att=23 mac_ok=11 mac_noack=6 mac_col=6 mac_rex=12 mac_drop=0
+71337102 [ID:1] [SINK ENERGY] node=1 time=9082 energy_uJ=3117356 tx_ms=1026 rx_ms=955 sleep_ms=43160 cpu_ms=2131 lpm_ms=43010 mac_req=11 mac_att=23 mac_ok=11 mac_noack=6 mac_col=6 mac_rex=12 mac_drop=0
+76360571 [ID:1] [SINK ENERGY] node=1 time=9725 energy_uJ=3178430 tx_ms=1026 rx_ms=983 sleep_ms=48155 cpu_ms=2154 lpm_ms=48010 mac_req=11 mac_att=23 mac_ok=11 mac_noack=6 mac_col=6 mac_rex=12 mac_drop=0
+81384361 [ID:1] [SINK ENERGY] node=1 time=10368 energy_uJ=3239504 tx_ms=1026 rx_ms=1011 sleep_ms=53151 cpu_ms=2178 lpm_ms=53009 mac_req=11 mac_att=23 mac_ok=11 mac_noack=6 mac_col=6 mac_rex=12 mac_drop=0
+86268890 [ID:4] [SENSOR TX] node=4 seq=2 time=11006 temp=26.60 ph=6.55 turb=47 clor=30 cdom=22 energy_uJ=1935722 tx_ms=507 rx_ms=597 sleep_ms=59077 cpu_ms=971 lpm_ms=59209 mac_req=8 mac_att=10 mac_ok=8 mac_noack=1 mac_col=1 mac_rex=2 mac_drop=0
+86408645 [ID:1] [SINK ENERGY] node=1 time=11011 energy_uJ=3300578 tx_ms=1026 rx_ms=1039 sleep_ms=58146 cpu_ms=2203 lpm_ms=58008 mac_req=11 mac_att=23 mac_ok=11 mac_noack=6 mac_col=6 mac_rex=12 mac_drop=0
+86421635 [ID:1] [SINK RECV] total=11 node=4 seq=2 hops=2 latency_ms=62 temp=26.60 ph=6.55 turb=47 clor=30 cdom=22 energy_node_uJ=1935722
+86442358 [ID:5] [SENSOR TX] node=5 seq=2 time=11045 temp=26.04 ph=6.85 turb=46 clor=11 cdom=23 energy_uJ=3686647 tx_ms=1228 rx_ms=1015 sleep_ms=58242 cpu_ms=2148 lpm_ms=58337 mac_req=11 mac_att=22 mac_ok=7 mac_noack=10 mac_col=5 mac_rex=11 mac_drop=4
+86457211 [ID:6] [SENSOR TX] node=6 seq=2 time=11005 temp=29.43 ph=6.78 turb=34 clor=18 cdom=24 energy_uJ=1721169 tx_ms=385 rx_ms=635 sleep_ms=59115 cpu_ms=854 lpm_ms=59282 mac_req=12 mac_att=18 mac_ok=13 mac_noack=0 mac_col=5 mac_rex=5 mac_drop=0
+86490620 [ID:3] [SENSOR TX] node=3 seq=2 time=10994 temp=28.33 ph=7.00 turb=46 clor=16 cdom=26 energy_uJ=1636114 tx_ms=370 rx_ms=562 sleep_ms=59154 cpu_ms=729 lpm_ms=59357 mac_req=5 mac_att=9 mac_ok=4 mac_noack=2 mac_col=3 mac_rex=4 mac_drop=1
+86669730 [ID:1] [SINK RECV] total=12 node=5 seq=2 hops=1 latency_ms=7 temp=26.04 ph=6.85 turb=46 clor=11 cdom=23 energy_node_uJ=3686647
+86850682 [ID:2] [SENSOR TX] node=2 seq=2 time=10991 temp=29.51 ph=7.24 turb=41 clor=34 cdom=10 energy_uJ=1427580 tx_ms=316 rx_ms=427 sleep_ms=59320 cpu_ms=650 lpm_ms=59413 mac_req=5 mac_att=5 mac_ok=5 mac_noack=0 mac_col=0 mac_rex=0 mac_drop=0
+86919725 [ID:1] [SINK RECV] total=13 node=6 seq=2 hops=1 latency_ms=570 temp=29.43 ph=6.78 turb=34 clor=18 cdom=24 energy_node_uJ=1721169
+87422022 [ID:1] [SINK RECV] total=14 node=3 seq=2 hops=2 latency_ms=1156 temp=28.33 ph=7.00 turb=46 clor=16 cdom=26 energy_node_uJ=1636114
+87668547 [ID:1] [SINK RECV] total=15 node=2 seq=2 hops=3 latency_ms=1429 temp=29.51 ph=7.24 turb=41 clor=34 cdom=10 energy_node_uJ=1427580
+91431821 [ID:1] [SINK ENERGY] node=1 time=11654 energy_uJ=4319916 tx_ms=1402 rx_ms=1347 sleep_ms=62485 cpu_ms=2967 lpm_ms=62267 mac_req=16 mac_att=36 mac_ok=16 mac_noack=8 mac_col=12 mac_rex=20 mac_drop=0
+96454879 [ID:1] [SINK ENERGY] node=1 time=12297 energy_uJ=4380992 tx_ms=1402 rx_ms=1375 sleep_ms=67481 cpu_ms=2992 lpm_ms=67266 mac_req=16 mac_att=36 mac_ok=16 mac_noack=8 mac_col=12 mac_rex=20 mac_drop=0
+101478319 [ID:1] [SINK ENERGY] node=1 time=12940 energy_uJ=4444922 tx_ms=1402 rx_ms=1407 sleep_ms=72472 cpu_ms=3017 lpm_ms=72264 mac_req=16 mac_att=36 mac_ok=16 mac_noack=8 mac_col=12 mac_rex=20 mac_drop=0
+106501758 [ID:1] [SINK ENERGY] node=1 time=13583 energy_uJ=4505997 tx_ms=1402 rx_ms=1435 sleep_ms=77467 cpu_ms=3042 lpm_ms=77263 mac_req=16 mac_att=36 mac_ok=16 mac_noack=8 mac_col=12 mac_rex=20 mac_drop=0
+111525191 [ID:1] [SINK ENERGY] node=1 time=14226 energy_uJ=4567072 tx_ms=1402 rx_ms=1463 sleep_ms=82463 cpu_ms=3066 lpm_ms=82262 mac_req=16 mac_att=36 mac_ok=16 mac_noack=8 mac_col=12 mac_rex=20 mac_drop=0
+116129126 [ID:5] [SENSOR TX] node=5 seq=3 time=14845 temp=27.61 ph=8.42 turb=48 clor=33 cdom=27 energy_uJ=4733376 tx_ms=1498 rx_ms=1380 sleep_ms=87295 cpu_ms=2641 lpm_ms=87531 mac_req=14 mac_att=27 mac_ok=10 mac_noack=12 mac_col=5 mac_rex=13 mac_drop=4
+116294274 [ID:1] [SINK RECV] total=16 node=5 seq=3 hops=1 latency_ms=0 temp=27.61 ph=8.42 turb=48 clor=33 cdom=27 energy_node_uJ=4733376
+116323588 [ID:6] [SENSOR TX] node=6 seq=3 time=14828 temp=26.68 ph=7.77 turb=26 clor=29 cdom=11 energy_uJ=2362000 tx_ms=495 rx_ms=882 sleep_ms=88625 cpu_ms=1117 lpm_ms=88885 mac_req=16 mac_att=22 mac_ok=17 mac_noack=0 mac_col=5 mac_rex=5 mac_drop=0
+116542930 [ID:4] [SENSOR TX] node=4 seq=3 time=14881 temp=29.17 ph=7.56 turb=21 clor=37 cdom=15 energy_uJ=3101657 tx_ms=842 rx_ms=941 sleep_ms=88671 cpu_ms=1599 lpm_ms=88855 mac_req=12 mac_att=17 mac_ok=12 mac_noack=2 mac_col=3 mac_rex=5 mac_drop=0
+116570962 [ID:1] [SINK ENERGY] node=1 time=14872 energy_uJ=5137436 tx_ms=1618 rx_ms=1596 sleep_ms=87159 cpu_ms=3490 lpm_ms=86883 mac_req=18 mac_att=39 mac_ok=18 mac_noack=9 mac_col=12 mac_rex=21 mac_drop=0
+116646928 [ID:3] [SENSOR TX] node=3 seq=3 time=14854 temp=28.59 ph=6.97 turb=24 clor=26 cdom=23 energy_uJ=2395858 tx_ms=535 rx_ms=818 sleep_ms=88890 cpu_ms=1062 lpm_ms=89180 mac_req=7 mac_att=15 mac_ok=6 mac_noack=3 mac_col=6 mac_rex=8 mac_drop=1
+116918426 [ID:1] [SINK RECV] total=17 node=6 seq=3 hops=1 latency_ms=703 temp=26.68 ph=7.77 turb=26 clor=29 cdom=11 energy_node_uJ=2362000
+117038262 [ID:2] [SENSOR TX] node=2 seq=3 time=14855 temp=27.45 ph=8.16 turb=42 clor=31 cdom=20 energy_uJ=1911944 tx_ms=360 rx_ms=634 sleep_ms=89256 cpu_ms=757 lpm_ms=89493 mac_req=6 mac_att=6 mac_ok=6 mac_noack=0 mac_col=0 mac_rex=0 mac_drop=0
+117917842 [ID:1] [SINK RECV] total=18 node=4 seq=3 hops=2 latency_ms=1281 temp=29.17 ph=7.56 turb=21 clor=37 cdom=15 energy_node_uJ=3101657
+118045315 [ID:1] [SINK RECV] total=19 node=2 seq=3 hops=3 latency_ms=1617 temp=27.45 ph=8.16 turb=42 clor=31 cdom=20 energy_node_uJ=1911944
+119545404 [ID:1] [SINK RECV] total=20 node=3 seq=3 hops=2 latency_ms=3125 temp=28.59 ph=6.97 turb=24 clor=26 cdom=23 energy_node_uJ=2395858
+121588122 [ID:1] [SINK ENERGY] node=1 time=15514 energy_uJ=5787654 tx_ms=1844 rx_ms=1810 sleep_ms=91736 cpu_ms=3974 lpm_ms=91417 mac_req=22 mac_att=46 mac_ok=22 mac_noack=9 mac_col=15 mac_rex=24 mac_drop=0
+126611144 [ID:1] [SINK ENERGY] node=1 time=16157 energy_uJ=5848732 tx_ms=1844 rx_ms=1839 sleep_ms=96731 cpu_ms=3999 lpm_ms=96415 mac_req=22 mac_att=46 mac_ok=22 mac_noack=9 mac_col=15 mac_rex=24 mac_drop=0
+131635030 [ID:1] [SINK ENERGY] node=1 time=16800 energy_uJ=5909807 tx_ms=1844 rx_ms=1867 sleep_ms=101727 cpu_ms=4024 lpm_ms=101413 mac_req=22 mac_att=46 mac_ok=22 mac_noack=9 mac_col=15 mac_rex=24 mac_drop=0
+136659493 [ID:1] [SINK ENERGY] node=1 time=17443 energy_uJ=5974914 tx_ms=1844 rx_ms=1900 sleep_ms=106717 cpu_ms=4049 lpm_ms=106412 mac_req=22 mac_att=46 mac_ok=22 mac_noack=9 mac_col=15 mac_rex=24 mac_drop=0
+141682272 [ID:1] [SINK ENERGY] node=1 time=18086 energy_uJ=6080307 tx_ms=1858 rx_ms=1950 sleep_ms=111676 cpu_ms=4115 lpm_ms=111370 mac_req=23 mac_att=50 mac_ok=23 mac_noack=9 mac_col=18 mac_rex=27 mac_drop=0
+146004513 [ID:5] [SENSOR TX] node=5 seq=4 time=18669 temp=27.79 ph=7.72 turb=28 clor=36 cdom=14 energy_uJ=6911015 tx_ms=2249 rx_ms=1972 sleep_ms=115826 cpu_ms=3971 lpm_ms=116076 mac_req=21 mac_att=41 mac_ok=15 mac_noack=18 mac_col=8 mac_rex=20 mac_drop=6
+146043483 [ID:1] [SINK RECV] total=21 node=5 seq=4 hops=1 latency_ms=0 temp=27.79 ph=7.72 turb=28 clor=36 cdom=14 energy_node_uJ=6911015
+146364136 [ID:4] [SENSOR TX] node=4 seq=4 time=18698 temp=26.13 ph=8.22 turb=43 clor=40 cdom=19 energy_uJ=4054989 tx_ms=1081 rx_ms=1261 sleep_ms=117932 cpu_ms=2033 lpm_ms=118241 mac_req=15 mac_att=21 mac_ok=15 mac_noack=3 mac_col=3 mac_rex=6 mac_drop=0
+146505146 [ID:6] [SENSOR TX] node=6 seq=4 time=18691 temp=27.45 ph=6.57 turb=46 clor=11 cdom=30 energy_uJ=3349388 tx_ms=733 rx_ms=1245 sleep_ms=118203 cpu_ms=1581 lpm_ms=118600 mac_req=21 mac_att=31 mac_ok=22 mac_noack=1 mac_col=8 mac_rex=9 mac_drop=0
+146584869 [ID:3] [SENSOR TX] node=3 seq=4 time=18686 temp=26.24 ph=7.77 turb=44 clor=23 cdom=18 energy_uJ=2815758 tx_ms=543 rx_ms=1038 sleep_ms=118599 cpu_ms=1117 lpm_ms=119063 mac_req=8 mac_att=16 mac_ok=7 mac_noack=3 mac_col=6 mac_rex=8 mac_drop=1
+146705701 [ID:1] [SINK ENERGY] node=1 time=18729 energy_uJ=6325616 tx_ms=1930 rx_ms=2034 sleep_ms=116544 cpu_ms=4281 lpm_ms=116227 mac_req=24 mac_att=53 mac_ok=24 mac_noack=9 mac_col=20 mac_rex=29 mac_drop=0
+147218416 [ID:2] [SENSOR TX] node=2 seq=4 time=18718 temp=26.93 ph=7.34 turb=29 clor=38 cdom=18 energy_uJ=2303766 tx_ms=364 rx_ms=828 sleep_ms=119239 cpu_ms=804 lpm_ms=119626 mac_req=7 mac_att=7 mac_ok=7 mac_noack=0 mac_col=0 mac_rex=0 mac_drop=0
+147294401 [ID:1] [SINK RECV] total=22 node=3 seq=4 hops=2 latency_ms=937 temp=26.24 ph=7.77 turb=44 clor=23 cdom=18 energy_node_uJ=2815758
+147668830 [ID:1] [SINK RECV] total=23 node=6 seq=4 hops=1 latency_ms=1273 temp=27.45 ph=6.57 turb=46 clor=11 cdom=30 energy_node_uJ=3349388
+147794119 [ID:1] [SINK RECV] total=24 node=4 seq=4 hops=2 latency_ms=1343 temp=26.13 ph=8.22 turb=43 clor=40 cdom=19 energy_node_uJ=4054989
+147921465 [ID:1] [SINK RECV] total=25 node=2 seq=4 hops=3 latency_ms=1312 temp=26.93 ph=7.34 turb=29 clor=38 cdom=18 energy_node_uJ=2303766
+151729085 [ID:1] [SINK ENERGY] node=1 time=19372 energy_uJ=6894605 tx_ms=2125 rx_ms=2222 sleep_ms=121185 cpu_ms=4710 lpm_ms=120822 mac_req=28 mac_att=58 mac_ok=28 mac_noack=9 mac_col=21 mac_rex=30 mac_drop=0
+156752576 [ID:1] [SINK ENERGY] node=1 time=20015 energy_uJ=7096796 tx_ms=2195 rx_ms=2251 sleep_ms=126108 cpu_ms=4872 lpm_ms=125682 mac_req=29 mac_att=59 mac_ok=29 mac_noack=9 mac_col=21 mac_rex=30 mac_drop=0
+161775651 [ID:1] [SINK ENERGY] node=1 time=20658 energy_uJ=7157873 tx_ms=2195 rx_ms=2279 sleep_ms=131104 cpu_ms=4898 lpm_ms=130680 mac_req=29 mac_att=59 mac_ok=29 mac_noack=9 mac_col=21 mac_rex=30 mac_drop=0
+166800235 [ID:1] [SINK ENERGY] node=1 time=21301 energy_uJ=7218948 tx_ms=2195 rx_ms=2307 sleep_ms=136099 cpu_ms=4923 lpm_ms=135679 mac_req=29 mac_att=59 mac_ok=29 mac_noack=9 mac_col=21 mac_rex=30 mac_drop=0
+171822532 [ID:1] [SINK ENERGY] node=1 time=21944 energy_uJ=7280524 tx_ms=2195 rx_ms=2336 sleep_ms=141094 cpu_ms=4949 lpm_ms=140676 mac_req=29 mac_att=59 mac_ok=29 mac_noack=9 mac_col=21 mac_rex=30 mac_drop=0
+176052507 [ID:5] [SENSOR TX] node=5 seq=5 time=22515 temp=28.48 ph=7.45 turb=42 clor=23 cdom=26 energy_uJ=7847479 tx_ms=2478 rx_ms=2294 sleep_ms=145322 cpu_ms=4400 lpm_ms=145694 mac_req=24 mac_att=46 mac_ok=18 mac_noack=20 mac_col=8 mac_rex=22 mac_drop=6
+176169750 [ID:1] [SINK RECV] total=26 node=5 seq=5 hops=1 latency_ms=0 temp=28.48 ph=7.45 turb=42 clor=23 cdom=26 energy_node_uJ=7847479
+176223500 [ID:4] [SENSOR TX] node=4 seq=5 time=22520 temp=28.17 ph=7.18 turb=23 clor=36 cdom=12 energy_uJ=5229815 tx_ms=1412 rx_ms=1633 sleep_ms=147088 cpu_ms=2620 lpm_ms=147513 mac_req=18 mac_att=26 mac_ok=18 mac_noack=4 mac_col=4 mac_rex=8 mac_drop=0
+176363696 [ID:6] [SENSOR TX] node=6 seq=5 time=22513 temp=29.29 ph=6.55 turb=30 clor=11 cdom=26 energy_uJ=4191519 tx_ms=924 rx_ms=1545 sleep_ms=147572 cpu_ms=2013 lpm_ms=148028 mac_req=27 mac_att=46 mac_ok=28 mac_noack=1 mac_col=17 mac_rex=18 mac_drop=0
+176694327 [ID:3] [SENSOR TX] node=3 seq=5 time=22540 temp=26.07 ph=7.61 turb=46 clor=12 cdom=16 energy_uJ=3427058 tx_ms=639 rx_ms=1279 sleep_ms=148371 cpu_ms=1313 lpm_ms=148977 mac_req=9 mac_att=19 mac_ok=8 mac_noack=3 mac_col=8 mac_rex=10 mac_drop=1
+176846265 [ID:1] [SINK ENERGY] node=1 time=22587 energy_uJ=7533100 tx_ms=2270 rx_ms=2422 sleep_ms=145957 cpu_ms=5114 lpm_ms=145534 mac_req=30 mac_att=60 mac_ok=30 mac_noack=9 mac_col=21 mac_rex=30 mac_drop=0
+176899367 [ID:2] [SENSOR TX] node=2 seq=5 time=22517 temp=29.47 ph=7.84 turb=38 clor=22 cdom=12 energy_uJ=2800768 tx_ms=413 rx_ms=1044 sleep_ms=148652 cpu_ms=919 lpm_ms=149191 mac_req=8 mac_att=8 mac_ok=8 mac_noack=0 mac_col=0 mac_rex=0 mac_drop=0
+176920476 [ID:1] [SINK RECV] total=27 node=3 seq=5 hops=2 latency_ms=453 temp=26.07 ph=7.61 turb=46 clor=12 cdom=16 energy_node_uJ=3427058
+178668635 [ID:1] [SINK RECV] total=28 node=6 seq=5 hops=1 latency_ms=2414 temp=29.29 ph=6.55 turb=30 clor=11 cdom=26 energy_node_uJ=4191519
+178793393 [ID:1] [SINK RECV] total=29 node=4 seq=5 hops=2 latency_ms=2476 temp=28.17 ph=7.18 turb=23 clor=36 cdom=12 energy_node_uJ=5229815
+179545074 [ID:1] [SINK RECV] total=30 node=2 seq=5 hops=3 latency_ms=3257 temp=29.47 ph=7.84 turb=38 clor=22 cdom=12 energy_node_uJ=2800768
+181869977 [ID:1] [SINK ENERGY] node=1 time=23230 energy_uJ=8742994 tx_ms=2729 rx_ms=2764 sleep_ms=150179 cpu_ms=5987 lpm_ms=149685 mac_req=34 mac_att=69 mac_ok=34 mac_noack=12 mac_col=23 mac_rex=35 mac_drop=0
+186893010 [ID:1] [SINK ENERGY] node=1 time=23873 energy_uJ=8804072 tx_ms=2729 rx_ms=2793 sleep_ms=155174 cpu_ms=6013 lpm_ms=154683 mac_req=34 mac_att=69 mac_ok=34 mac_noack=12 mac_col=23 mac_rex=35 mac_drop=0
+191917560 [ID:1] [SINK ENERGY] node=1 time=24516 energy_uJ=8865148 tx_ms=2729 rx_ms=2821 sleep_ms=160170 cpu_ms=6038 lpm_ms=159681 mac_req=34 mac_att=69 mac_ok=34 mac_noack=12 mac_col=23 mac_rex=35 mac_drop=0
+196939882 [ID:1] [SINK ENERGY] node=1 time=25159 energy_uJ=8926724 tx_ms=2729 rx_ms=2849 sleep_ms=165164 cpu_ms=6064 lpm_ms=164678 mac_req=34 mac_att=69 mac_ok=34 mac_noack=12 mac_col=23 mac_rex=35 mac_drop=0
+201963319 [ID:1] [SINK ENERGY] node=1 time=25802 energy_uJ=8987800 tx_ms=2729 rx_ms=2877 sleep_ms=170160 cpu_ms=6089 lpm_ms=169677 mac_req=34 mac_att=69 mac_ok=34 mac_noack=12 mac_col=23 mac_rex=35 mac_drop=0
+206060249 [ID:5] [SENSOR TX] node=5 seq=6 time=26356 temp=26.51 ph=6.62 turb=33 clor=37 cdom=16 energy_uJ=8527855 tx_ms=2599 rx_ms=2562 sleep_ms=174941 cpu_ms=4657 lpm_ms=175445 mac_req=27 mac_att=50 mac_ok=21 mac_noack=20 mac_col=9 mac_rex=23 mac_drop=6
+206201369 [ID:4] [SENSOR TX] node=4 seq=6 time=26357 temp=26.57 ph=7.40 turb=37 clor=35 cdom=24 energy_uJ=6667464 tx_ms=1854 rx_ms=2057 sleep_ms=176198 cpu_ms=3380 lpm_ms=176730 mac_req=22 mac_att=32 mac_ok=21 mac_noack=7 mac_col=4 mac_rex=10 mac_drop=1
+206296097 [ID:1] [SINK RECV] total=31 node=5 seq=6 hops=1 latency_ms=15 temp=26.51 ph=6.62 turb=33 clor=37 cdom=16 energy_node_uJ=8527855
+206449847 [ID:6] [SENSOR TX] node=6 seq=6 time=26364 temp=27.13 ph=8.37 turb=27 clor=31 cdom=19 energy_uJ=4948232 tx_ms=1065 rx_ms=1861 sleep_ms=177200 cpu_ms=2332 lpm_ms=177795 mac_req=32 mac_att=55 mac_ok=33 mac_noack=1 mac_col=21 mac_rex=22 mac_drop=0
+206811782 [ID:3] [SENSOR TX] node=3 seq=6 time=26395 temp=26.29 ph=6.52 turb=20 clor=20 cdom=25 energy_uJ=3954881 tx_ms=699 rx_ms=1504 sleep_ms=178203 cpu_ms=1445 lpm_ms=178962 mac_req=10 mac_att=20 mac_ok=9 mac_noack=3 mac_col=8 mac_rex=10 mac_drop=1
+206987104 [ID:1] [SINK ENERGY] node=1 time=26445 energy_uJ=9777231 tx_ms=3020 rx_ms=3103 sleep_ms=174666 cpu_ms=6626 lpm_ms=174164 mac_req=35 mac_att=73 mac_ok=35 mac_noack=15 mac_col=23 mac_rex=38 mac_drop=0
+207047709 [ID:1] [SINK RECV] total=32 node=3 seq=6 hops=2 latency_ms=460 temp=26.29 ph=6.52 turb=20 clor=20 cdom=25 energy_node_uJ=3954881
+207093529 [ID:2] [SENSOR TX] node=2 seq=6 time=26382 temp=28.38 ph=8.01 turb=46 clor=34 cdom=24 energy_uJ=3222613 tx_ms=427 rx_ms=1250 sleep_ms=178628 cpu_ms=982 lpm_ms=179323 mac_req=9 mac_att=9 mac_ok=9 mac_noack=0 mac_col=0 mac_rex=0 mac_drop=0
+207918549 [ID:1] [SINK RECV] total=33 node=6 seq=6 hops=1 latency_ms=1578 temp=27.13 ph=8.37 turb=27 clor=31 cdom=19 energy_node_uJ=4948232
+208917909 [ID:1] [SINK RECV] total=34 node=4 seq=6 hops=2 latency_ms=2625 temp=26.57 ph=7.40 turb=37 clor=35 cdom=24 energy_node_uJ=6667464
+209668125 [ID:1] [SINK RECV] total=35 node=2 seq=6 hops=3 latency_ms=3179 temp=28.38 ph=8.01 turb=46 clor=34 cdom=24 energy_node_uJ=3222613
+212010815 [ID:1] [SINK ENERGY] node=1 time=27088 energy_uJ=10445486 tx_ms=3258 rx_ms=3311 sleep_ms=179244 cpu_ms=7125 lpm_ms=178687 mac_req=39 mac_att=81 mac_ok=39 mac_noack=15 mac_col=27 mac_rex=42 mac_drop=0
+217034945 [ID:1] [SINK ENERGY] node=1 time=27731 energy_uJ=10506563 tx_ms=3258 rx_ms=3339 sleep_ms=184239 cpu_ms=7151 lpm_ms=183685 mac_req=39 mac_att=81 mac_ok=39 mac_noack=15 mac_col=27 mac_rex=42 mac_drop=0
+222057334 [ID:1] [SINK ENERGY] node=1 time=28374 energy_uJ=10568139 tx_ms=3258 rx_ms=3368 sleep_ms=189234 cpu_ms=7177 lpm_ms=188682 mac_req=39 mac_att=81 mac_ok=39 mac_noack=15 mac_col=27 mac_rex=42 mac_drop=0
+227080772 [ID:1] [SINK ENERGY] node=1 time=29017 energy_uJ=10629215 tx_ms=3258 rx_ms=3396 sleep_ms=194229 cpu_ms=7203 lpm_ms=193680 mac_req=39 mac_att=81 mac_ok=39 mac_noack=15 mac_col=27 mac_rex=42 mac_drop=0
+232104209 [ID:1] [SINK ENERGY] node=1 time=29660 energy_uJ=10690291 tx_ms=3258 rx_ms=3424 sleep_ms=199225 cpu_ms=7228 lpm_ms=198678 mac_req=39 mac_att=81 mac_ok=39 mac_noack=15 mac_col=27 mac_rex=42 mac_drop=0
+236044638 [ID:5] [SENSOR TX] node=5 seq=7 time=30194 temp=26.46 ph=8.28 turb=23 clor=18 cdom=26 energy_uJ=9526173 tx_ms=2851 rx_ms=2906 sleep_ms=204329 cpu_ms=5117 lpm_ms=204970 mac_req=30 mac_att=54 mac_ok=24 mac_noack=21 mac_col=9 mac_rex=24 mac_drop=6
+236169719 [ID:1] [SINK RECV] total=36 node=5 seq=7 hops=1 latency_ms=0 temp=26.46 ph=8.28 turb=23 clor=18 cdom=26 energy_node_uJ=9526173
+236403048 [ID:6] [SENSOR TX] node=6 seq=7 time=30198 temp=29.39 ph=7.82 turb=45 clor=30 cdom=14 energy_uJ=5719854 tx_ms=1212 rx_ms=2182 sleep_ms=206686 cpu_ms=2650 lpm_ms=207430 mac_req=37 mac_att=64 mac_ok=38 mac_noack=1 mac_col=25 mac_rex=26 mac_drop=0
+236500537 [ID:3] [SENSOR TX] node=3 seq=7 time=30195 temp=27.75 ph=8.32 turb=25 clor=24 cdom=16 energy_uJ=4622136 tx_ms=833 rx_ms=1724 sleep_ms=207538 cpu_ms=1719 lpm_ms=208375 mac_req=12 mac_att=22 mac_ok=11 mac_noack=3 mac_col=8 mac_rex=10 mac_drop=1
+236543502 [ID:1] [SINK RECV] total=37 node=6 seq=7 hops=1 latency_ms=250 temp=29.39 ph=7.82 turb=45 clor=30 cdom=14 energy_node_uJ=5719854
+236568557 [ID:4] [SENSOR TX] node=4 seq=7 time=30244 temp=29.80 ph=7.63 turb=40 clor=10 cdom=26 energy_uJ=7790328 tx_ms=2159 rx_ms=2425 sleep_ms=205894 cpu_ms=3926 lpm_ms=206551 mac_req=26 mac_att=37 mac_ok=24 mac_noack=9 mac_col=4 mac_rex=11 mac_drop=2
+237031891 [ID:2] [SENSOR TX] node=2 seq=7 time=30214 temp=29.96 ph=7.57 turb=35 clor=15 cdom=20 energy_uJ=3856866 tx_ms=546 rx_ms=1463 sleep_ms=208234 cpu_ms=1232 lpm_ms=209010 mac_req=11 mac_att=11 mac_ok=11 mac_noack=0 mac_col=0 mac_rex=0 mac_drop=0
+237128025 [ID:1] [SINK ENERGY] node=1 time=30303 energy_uJ=11413839 tx_ms=3523 rx_ms=3631 sleep_ms=203775 cpu_ms=7736 lpm_ms=203194 mac_req=41 mac_att=85 mac_ok=41 mac_noack=17 mac_col=27 mac_rex=44 mac_drop=0
+237171340 [ID:1] [SINK RECV] total=38 node=3 seq=7 hops=2 latency_ms=898 temp=27.75 ph=8.32 turb=25 clor=24 cdom=16 energy_node_uJ=4622136
+239167916 [ID:1] [SINK RECV] total=39 node=4 seq=7 hops=2 latency_ms=2507 temp=29.80 ph=7.63 turb=40 clor=10 cdom=26 energy_node_uJ=7790328
+239419893 [ID:1] [SINK RECV] total=40 node=2 seq=7 hops=3 latency_ms=3000 temp=29.96 ph=7.57 turb=35 clor=15 cdom=20 energy_node_uJ=3856866
+242151972 [ID:1] [SINK ENERGY] node=1 time=30946 energy_uJ=11861637 tx_ms=3672 rx_ms=3781 sleep_ms=208501 cpu_ms=8072 lpm_ms=207881 mac_req=44 mac_att=90 mac_ok=44 mac_noack=17 mac_col=29 mac_rex=46 mac_drop=0
+247175650 [ID:1] [SINK ENERGY] node=1 time=31589 energy_uJ=11922693 tx_ms=3672 rx_ms=3809 sleep_ms=213496 cpu_ms=8099 lpm_ms=212878 mac_req=44 mac_att=90 mac_ok=44 mac_noack=17 mac_col=29 mac_rex=46 mac_drop=0
+252197964 [ID:1] [SINK ENERGY] node=1 time=32232 energy_uJ=11984270 tx_ms=3672 rx_ms=3837 sleep_ms=218491 cpu_ms=8126 lpm_ms=217874 mac_req=44 mac_att=90 mac_ok=44 mac_noack=17 mac_col=29 mac_rex=46 mac_drop=0
+257221468 [ID:1] [SINK ENERGY] node=1 time=32875 energy_uJ=12050218 tx_ms=3672 rx_ms=3872 sleep_ms=223480 cpu_ms=8153 lpm_ms=222871 mac_req=44 mac_att=90 mac_ok=44 mac_noack=17 mac_col=29 mac_rex=46 mac_drop=0
+262244834 [ID:1] [SINK ENERGY] node=1 time=33518 energy_uJ=12114104 tx_ms=3672 rx_ms=3904 sleep_ms=228471 cpu_ms=8179 lpm_ms=227868 mac_req=44 mac_att=90 mac_ok=44 mac_noack=17 mac_col=29 mac_rex=46 mac_drop=0
+266372192 [ID:5] [SENSOR TX] node=5 seq=8 time=34076 temp=27.43 ph=6.68 turb=50 clor=33 cdom=18 energy_uJ=10341368 tx_ms=3033 rx_ms=3189 sleep_ms=234193 cpu_ms=5503 lpm_ms=234912 mac_req=34 mac_att=63 mac_ok=28 mac_noack=21 mac_col=14 mac_rex=29 mac_drop=6
+266419218 [ID:1] [SINK RECV] total=41 node=5 seq=8 hops=1 latency_ms=0 temp=27.43 ph=6.68 turb=50 clor=33 cdom=18 energy_node_uJ=10341368
+266508352 [ID:3] [SENSOR TX] node=3 seq=8 time=34036 temp=28.48 ph=7.30 turb=47 clor=33 cdom=30 energy_uJ=5057956 tx_ms=857 rx_ms=1923 sleep_ms=237322 cpu_ms=1800 lpm_ms=238302 mac_req=13 mac_att=23 mac_ok=12 mac_noack=3 mac_col=8 mac_rex=10 mac_drop=1
+266553152 [ID:4] [SENSOR TX] node=4 seq=8 time=34082 temp=28.68 ph=6.64 turb=25 clor=23 cdom=23 energy_uJ=8968292 tx_ms=2502 rx_ms=2765 sleep_ms=235194 cpu_ms=4563 lpm_ms=235899 mac_req=31 mac_att=43 mac_ok=28 mac_noack=11 mac_col=4 mac_rex=12 mac_drop=3
+266763330 [ID:6] [SENSOR TX] node=6 seq=8 time=34084 temp=27.06 ph=8.06 turb=20 clor=20 cdom=15 energy_uJ=6638498 tx_ms=1430 rx_ms=2506 sleep_ms=236503 cpu_ms=3116 lpm_ms=237324 mac_req=45 mac_att=72 mac_ok=44 mac_noack=1 mac_col=27 mac_rex=28 mac_drop=0
+266918374 [ID:1] [SINK RECV] total=42 node=4 seq=8 hops=2 latency_ms=281 temp=28.68 ph=6.64 turb=25 clor=23 cdom=23 energy_node_uJ=8968292
+266969424 [ID:2] [SENSOR TX] node=2 seq=8 time=34046 temp=26.75 ph=8.44 turb=50 clor=23 cdom=14 energy_uJ=4244603 tx_ms=552 rx_ms=1644 sleep_ms=237983 cpu_ms=1285 lpm_ms=238895 mac_req=12 mac_att=12 mac_ok=12 mac_noack=0 mac_col=0 mac_rex=0 mac_drop=0
+267042981 [ID:1] [SINK RECV] total=43 node=6 seq=8 hops=1 latency_ms=382 temp=27.06 ph=8.06 turb=20 clor=20 cdom=15 energy_node_uJ=6638498
+267611213 [ID:1] [SINK ENERGY] node=1 time=34205 energy_uJ=13098933 tx_ms=4036 rx_ms=4192 sleep_ms=233184 cpu_ms=8876 lpm_ms=232537 mac_req=47 mac_att=98 mac_ok=45 mac_noack=21 mac_col=32 mac_rex=53 mac_drop=0
+267920400 [ID:1] [SINK RECV] total=44 node=3 seq=8 hops=2 latency_ms=1640 temp=28.48 ph=7.30 turb=47 clor=33 cdom=30 energy_node_uJ=5057956
+269795147 [ID:1] [SINK RECV] total=45 node=2 seq=8 hops=3 latency_ms=3437 temp=26.75 ph=8.44 turb=50 clor=23 cdom=14 energy_node_uJ=4244603
+272636038 [ID:1] [SINK ENERGY] node=1 time=34848 energy_uJ=13495408 tx_ms=4167 rx_ms=4321 sleep_ms=237949 cpu_ms=9172 lpm_ms=237266 mac_req=49 mac_att=103 mac_ok=49 mac_noack=21 mac_col=33 mac_rex=54 mac_drop=0
+277660160 [ID:1] [SINK ENERGY] node=1 time=35491 energy_uJ=13556485 tx_ms=4167 rx_ms=4349 sleep_ms=242945 cpu_ms=9198 lpm_ms=242263 mac_req=49 mac_att=103 mac_ok=49 mac_noack=21 mac_col=33 mac_rex=54 mac_drop=0
+282682549 [ID:1] [SINK ENERGY] node=1 time=36134 energy_uJ=13618062 tx_ms=4167 rx_ms=4378 sleep_ms=247939 cpu_ms=9224 lpm_ms=247260 mac_req=49 mac_att=103 mac_ok=49 mac_noack=21 mac_col=33 mac_rex=54 mac_drop=0
+287705990 [ID:1] [SINK ENERGY] node=1 time=36777 energy_uJ=13679139 tx_ms=4167 rx_ms=4406 sleep_ms=252935 cpu_ms=9250 lpm_ms=252258 mac_req=49 mac_att=103 mac_ok=49 mac_noack=21 mac_col=33 mac_rex=54 mac_drop=0
+292729424 [ID:1] [SINK ENERGY] node=1 time=37420 energy_uJ=13740217 tx_ms=4167 rx_ms=4434 sleep_ms=257930 cpu_ms=9276 lpm_ms=257255 mac_req=49 mac_att=103 mac_ok=49 mac_noack=21 mac_col=33 mac_rex=54 mac_drop=0
+296356552 [ID:5] [SENSOR TX] node=5 seq=9 time=37914 temp=26.94 ph=7.24 turb=23 clor=14 cdom=29 energy_uJ=11452504 tx_ms=3334 rx_ms=3553 sleep_ms=263512 cpu_ms=6048 lpm_ms=264351 mac_req=37 mac_att=69 mac_ok=31 mac_noack=23 mac_col=15 mac_rex=32 mac_drop=6
+296411704 [ID:4] [SENSOR TX] node=4 seq=9 time=37904 temp=29.65 ph=7.33 turb=26 clor=18 cdom=21 energy_uJ=10070787 tx_ms=2805 rx_ms=3116 sleep_ms=264400 cpu_ms=5104 lpm_ms=265217 mac_req=35 mac_att=48 mac_ok=31 mac_noack=13 mac_col=4 mac_rex=13 mac_drop=4
+296444743 [ID:3] [SENSOR TX] node=3 seq=9 time=37868 temp=27.84 ph=8.00 turb=33 clor=21 cdom=25 energy_uJ=5484456 tx_ms=876 rx_ms=2124 sleep_ms=267040 cpu_ms=1870 lpm_ms=268169 mac_req=14 mac_att=24 mac_ok=13 mac_noack=3 mac_col=8 mac_rex=10 mac_drop=1
+296542560 [ID:1] [SINK RECV] total=46 node=5 seq=9 hops=1 latency_ms=0 temp=26.94 ph=7.24 turb=23 clor=14 cdom=29 energy_node_uJ=11452504
+296668715 [ID:6] [SENSOR TX] node=6 seq=9 time=37912 temp=27.33 ph=7.42 turb=35 clor=14 cdom=30 energy_uJ=7370352 tx_ms=1563 rx_ms=2813 sleep_ms=265969 cpu_ms=3435 lpm_ms=266911 mac_req=50 mac_att=81 mac_ok=50 mac_noack=1 mac_col=30 mac_rex=31 mac_drop=0
+296795433 [ID:1] [SINK RECV] total=47 node=4 seq=9 hops=2 latency_ms=296 temp=29.65 ph=7.33 turb=26 clor=18 cdom=21 energy_node_uJ=10070787
+297009572 [ID:2] [SENSOR TX] node=2 seq=9 time=37891 temp=27.75 ph=8.46 turb=31 clor=39 cdom=23 energy_uJ=4741042 tx_ms=602 rx_ms=1856 sleep_ms=267761 cpu_ms=1402 lpm_ms=268817 mac_req=13 mac_att=13 mac_ok=13 mac_noack=0 mac_col=0 mac_rex=0 mac_drop=0
+297169858 [ID:1] [SINK RECV] total=48 node=3 seq=9 hops=2 latency_ms=953 temp=27.84 ph=8.00 turb=33 clor=21 cdom=25 energy_node_uJ=5484456
+297753225 [ID:1] [SINK ENERGY] node=1 time=38063 energy_uJ=14521531 tx_ms=4453 rx_ms=4663 sleep_ms=262439 cpu_ms=9843 lpm_ms=261712 mac_req=52 mac_att=110 mac_ok=52 mac_noack=23 mac_col=35 mac_rex=58 mac_drop=0
+297918909 [ID:1] [SINK RECV] total=49 node=6 seq=9 hops=1 latency_ms=1359 temp=27.33 ph=7.42 turb=35 clor=14 cdom=30 energy_node_uJ=7370352
+299793693 [ID:1] [SINK RECV] total=50 node=2 seq=9 hops=3 latency_ms=3398 temp=27.75 ph=8.46 turb=31 clor=39 cdom=23 energy_node_uJ=4741042
+302777387 [ID:1] [SINK ENERGY] node=1 time=38706 energy_uJ=14836903 tx_ms=4553 rx_ms=4765 sleep_ms=267260 cpu_ms=10075 lpm_ms=266503 mac_req=54 mac_att=113 mac_ok=54 mac_noack=23 mac_col=36 mac_rex=59 mac_drop=0
+307801107 [ID:1] [SINK ENERGY] node=1 time=39349 energy_uJ=14897960 tx_ms=4553 rx_ms=4793 sleep_ms=272255 cpu_ms=10102 lpm_ms=271499 mac_req=54 mac_att=113 mac_ok=54 mac_noack=23 mac_col=36 mac_rex=59 mac_drop=0
+312823416 [ID:1] [SINK ENERGY] node=1 time=39992 energy_uJ=14959537 tx_ms=4553 rx_ms=4822 sleep_ms=277250 cpu_ms=10129 lpm_ms=276496 mac_req=54 mac_att=113 mac_ok=54 mac_noack=23 mac_col=36 mac_rex=59 mac_drop=0
+317846852 [ID:1] [SINK ENERGY] node=1 time=40635 energy_uJ=15020614 tx_ms=4553 rx_ms=4850 sleep_ms=282245 cpu_ms=10155 lpm_ms=281493 mac_req=54 mac_att=113 mac_ok=54 mac_noack=23 mac_col=36 mac_rex=59 mac_drop=0
+322870291 [ID:1] [SINK ENERGY] node=1 time=41278 energy_uJ=15081691 tx_ms=4553 rx_ms=4878 sleep_ms=287241 cpu_ms=10181 lpm_ms=286491 mac_req=54 mac_att=113 mac_ok=54 mac_noack=23 mac_col=36 mac_rex=59 mac_drop=0
+326138365 [ID:4] [SENSOR TX] node=4 seq=10 time=41709 temp=26.09 ph=7.18 turb=42 clor=30 cdom=11 energy_uJ=10988710 tx_ms=3038 rx_ms=3404 sleep_ms=293605 cpu_ms=5560 lpm_ms=294487 mac_req=39 mac_att=52 mac_ok=35 mac_noack=13 mac_col=4 mac_rex=13 mac_drop=4
+326293901 [ID:1] [SINK RECV] total=51 node=4 seq=10 hops=2 latency_ms=70 temp=26.09 ph=7.18 turb=42 clor=30 cdom=11 energy_node_uJ=10988710
+326364510 [ID:5] [SENSOR TX] node=5 seq=10 time=41755 temp=29.64 ph=7.78 turb=42 clor=27 cdom=11 energy_uJ=12562352 tx_ms=3630 rx_ms=3930 sleep_ms=292847 cpu_ms=6598 lpm_ms=293809 mac_req=40 mac_att=78 mac_ok=34 mac_noack=25 mac_col=19 mac_rex=38 mac_drop=6
+326416918 [ID:1] [SINK RECV] total=52 node=5 seq=10 hops=1 latency_ms=0 temp=29.64 ph=7.78 turb=42 clor=27 cdom=11 energy_node_uJ=12562352
+326418841 [ID:6] [SENSOR TX] node=6 seq=10 time=41720 temp=28.59 ph=6.50 turb=20 clor=37 cdom=19 energy_uJ=8440082 tx_ms=1837 rx_ms=3198 sleep_ms=295061 cpu_ms=3989 lpm_ms=296107 mac_req=55 mac_att=97 mac_ok=56 mac_noack=2 mac_col=39 mac_rex=41 mac_drop=0
+326429546 [ID:3] [SENSOR TX] node=3 seq=10 time=41706 temp=27.06 ph=6.51 turb=37 clor=34 cdom=30 energy_uJ=6009294 tx_ms=948 rx_ms=2314 sleep_ms=296762 cpu_ms=2056 lpm_ms=297967 mac_req=16 mac_att=28 mac_ok=15 mac_noack=3 mac_col=10 mac_rex=12 mac_drop=1
+326793616 [ID:1] [SINK RECV] total=53 node=6 seq=10 hops=1 latency_ms=484 temp=28.59 ph=6.50 turb=20 clor=37 cdom=19 energy_node_uJ=8440082
+327043551 [ID:1] [SINK RECV] total=54 node=3 seq=10 hops=2 latency_ms=843 temp=27.06 ph=6.51 turb=37 clor=34 cdom=30 energy_node_uJ=6009294
+327196166 [ID:2] [SENSOR TX] node=2 seq=10 time=41755 temp=28.62 ph=7.63 turb=42 clor=21 cdom=20 energy_uJ=5672169 tx_ms=835 rx_ms=2159 sleep_ms=297413 cpu_ms=1814 lpm_ms=298592 mac_req=15 mac_att=16 mac_ok=14 mac_noack=2 mac_col=0 mac_rex=1 mac_drop=1
+327668763 [ID:1] [SINK RECV] total=55 node=2 seq=10 hops=3 latency_ms=1085 temp=28.62 ph=7.63 turb=42 clor=21 cdom=20 energy_node_uJ=5672169
+327894041 [ID:1] [SINK ENERGY] node=1 time=41921 energy_uJ=15673882 tx_ms=4759 rx_ms=5068 sleep_ms=291869 cpu_ms=10653 lpm_ms=291042 mac_req=59 mac_att=122 mac_ok=58 mac_noack=24 mac_col=40 mac_rex=64 mac_drop=0
+332918542 [ID:1] [SINK ENERGY] node=1 time=42564 energy_uJ=15864412 tx_ms=4811 rx_ms=5131 sleep_ms=296777 cpu_ms=10771 lpm_ms=295948 mac_req=59 mac_att=123 mac_ok=59 mac_noack=24 mac_col=40 mac_rex=64 mac_drop=0
+337940600 [ID:1] [SINK ENERGY] node=1 time=43207 energy_uJ=15925990 tx_ms=4811 rx_ms=5159 sleep_ms=301772 cpu_ms=10798 lpm_ms=300944 mac_req=59 mac_att=123 mac_ok=59 mac_noack=24 mac_col=40 mac_rex=64 mac_drop=0
+342964048 [ID:1] [SINK ENERGY] node=1 time=43850 energy_uJ=15987067 tx_ms=4811 rx_ms=5187 sleep_ms=306767 cpu_ms=10824 lpm_ms=305942 mac_req=59 mac_att=123 mac_ok=59 mac_noack=24 mac_col=40 mac_rex=64 mac_drop=0
+347987472 [ID:1] [SINK ENERGY] node=1 time=44493 energy_uJ=16048144 tx_ms=4811 rx_ms=5215 sleep_ms=311762 cpu_ms=10850 lpm_ms=310939 mac_req=59 mac_att=123 mac_ok=59 mac_noack=24 mac_col=40 mac_rex=64 mac_drop=0
+353010926 [ID:1] [SINK ENERGY] node=1 time=45136 energy_uJ=16109221 tx_ms=4811 rx_ms=5244 sleep_ms=316758 cpu_ms=10875 lpm_ms=315937 mac_req=59 mac_att=123 mac_ok=59 mac_noack=24 mac_col=40 mac_rex=64 mac_drop=0
+356091065 [ID:5] [SENSOR TX] node=5 seq=11 time=45560 temp=26.94 ph=7.46 turb=30 clor=26 cdom=28 energy_uJ=13282741 tx_ms=3771 rx_ms=4200 sleep_ms=322162 cpu_ms=6895 lpm_ms=323238 mac_req=43 mac_att=85 mac_ok=37 mac_noack=25 mac_col=23 mac_rex=42 mac_drop=6
+356171867 [ID:1] [SINK RECV] total=56 node=5 seq=11 hops=1 latency_ms=0 temp=26.94 ph=7.46 turb=30 clor=26 cdom=28 energy_node_uJ=13282741
+356186284 [ID:4] [SENSOR TX] node=4 seq=11 time=45555 temp=27.00 ph=7.64 turb=29 clor=18 cdom=29 energy_uJ=11804245 tx_ms=3218 rx_ms=3694 sleep_ms=323182 cpu_ms=5904 lpm_ms=324190 mac_req=42 mac_att=55 mac_ok=38 mac_noack=13 mac_col=4 mac_rex=13 mac_drop=4
+356421720 [ID:1] [SINK RECV] total=57 node=4 seq=11 hops=2 latency_ms=148 temp=27.00 ph=7.64 turb=29 clor=18 cdom=29 energy_node_uJ=11804245
+356458878 [ID:6] [SENSOR TX] node=6 seq=11 time=45565 temp=27.22 ph=6.61 turb=21 clor=23 cdom=28 energy_uJ=9426546 tx_ms=2079 rx_ms=3551 sleep_ms=324505 cpu_ms=4467 lpm_ms=325668 mac_req=60 mac_att=108 mac_ok=61 mac_noack=3 mac_col=44 mac_rex=47 mac_drop=0
+356670403 [ID:1] [SINK RECV] total=58 node=6 seq=11 hops=1 latency_ms=320 temp=27.22 ph=6.61 turb=21 clor=23 cdom=28 energy_node_uJ=9426546
+356868367 [ID:3] [SENSOR TX] node=3 seq=11 time=45602 temp=28.89 ph=6.83 turb=37 clor=31 cdom=15 energy_uJ=6558766 tx_ms=1018 rx_ms=2538 sleep_ms=326906 cpu_ms=2204 lpm_ms=328257 mac_req=17 mac_att=29 mac_ok=16 mac_noack=3 mac_col=10 mac_rex=12 mac_drop=1
+356884785 [ID:2] [SENSOR TX] node=2 seq=11 time=45555 temp=28.65 ph=6.71 turb=29 clor=21 cdom=19 energy_uJ=6191542 tx_ms=898 rx_ms=2368 sleep_ms=326827 cpu_ms=1952 lpm_ms=328142 mac_req=16 mac_att=17 mac_ok=15 mac_noack=2 mac_col=0 mac_rex=1 mac_drop=1
+357543854 [ID:1] [SINK RECV] total=59 node=2 seq=11 hops=3 latency_ms=1273 temp=28.65 ph=6.71 turb=29 clor=21 cdom=19 energy_node_uJ=6191542
+358035715 [ID:1] [SINK ENERGY] node=1 time=45779 energy_uJ=16591002 tx_ms=4971 rx_ms=5408 sleep_ms=321456 cpu_ms=11248 lpm_ms=320588 mac_req=63 mac_att=128 mac_ok=63 mac_noack=24 mac_col=41 mac_rex=65 mac_drop=0
+359418261 [ID:1] [SINK RECV] total=60 node=3 seq=11 hops=2 latency_ms=2773 temp=28.89 ph=6.83 turb=37 clor=31 cdom=15 energy_node_uJ=6558766
+TEST OK
+Test ended at simulation time: 360000000
