@@ -1,5 +1,5 @@
 /*
- * Symmetric L2 MAC + physical RDC statistics counters for CSMA vs. ALOHA (IF747).
+ * Symmetric L2 MAC + harmonized physical RDC/radio counters (IF747 - CSMA vs. ALOHA).
  */
 #ifndef MAC_STATS_H_
 #define MAC_STATS_H_
@@ -15,13 +15,16 @@ typedef struct {
   uint32_t tx_collision;   /* MAC_TX_COLLISION statuses received by MAC */
   uint32_t tx_rexmit;      /* Retransmissions scheduled by MAC */
   uint32_t tx_drops;       /* Packets dropped (max retries or queue full) */
-  /* Camada RDC / Radio (eventos fisicos separados de bloqueios locais) */
-  uint32_t phy_tx_frames;  /* Actual NETSTACK_RADIO.transmit() calls on air */
-  uint32_t rdc_tx_sent;    /* Packet attempts that actually transmitted on air */
-  uint32_t rdc_rx_block;   /* Aborted before TX: local radio receiving/pending/burst */
-  uint32_t cca_busy;       /* Aborted before TX: CCA detected channel busy */
-  uint32_t air_noack;      /* Sent on air (unicast) and received no ACK */
-  uint32_t phy_rx_frames;  /* Data frames received & accepted at RDC */
+  /* Camada RDC / Radio (semantica uniforme nos 4 drivers RDC) */
+  uint32_t phy_tx_calls;   /* Invocations of NETSTACK_RADIO.transmit() */
+  uint32_t phy_tx_ok;      /* transmit() calls returning RADIO_TX_OK (radiated) */
+  uint32_t phy_tx_err;     /* transmit() calls returning COLLISION/ERR */
+  uint32_t rdc_tx_sent;    /* RDC packet sends with >= 1 RADIO_TX_OK on air */
+  uint32_t rdc_rx_block;   /* Aborted locally before TX (RX/pending/burst/rate) */
+  uint32_t cca_busy;       /* Aborted by CCA channel busy */
+  uint32_t air_noack;      /* Radiated unicast sends (sent_on_air) with no ACK */
+  uint32_t phy_rx_frames;  /* Non-ACK frames read from radio into RDC input() */
+  uint32_t mac_rx_frames;  /* Frames accepted by RDC and passed to MAC input() */
 } mac_stats_t;
 
 extern mac_stats_t g_mac_stats;

@@ -149,9 +149,10 @@ send_one_packet(mac_callback_t sent, void *ptr)
         RIMESTATS_ADD(reliabletx);
       }
 
+      g_mac_stats.phy_tx_calls++;
       switch(NETSTACK_RADIO.transmit(packetbuf_totlen())) {
       case RADIO_TX_OK:
-        g_mac_stats.phy_tx_frames++;
+        g_mac_stats.phy_tx_ok++;
         g_mac_stats.rdc_tx_sent++;
         if(is_broadcast) {
           ret = MAC_TX_OK;
@@ -201,16 +202,18 @@ send_one_packet(mac_callback_t sent, void *ptr)
           } else {
             PRINTF("nullrdc tx noack\n");
           }
-          if(ret == MAC_TX_NOACK) {
+          if(ret != MAC_TX_OK) {
             g_mac_stats.air_noack++;
           }
         }
         break;
       case RADIO_TX_COLLISION:
+        g_mac_stats.phy_tx_err++;
         g_mac_stats.cca_busy++;
         ret = MAC_TX_COLLISION;
         break;
       default:
+        g_mac_stats.phy_tx_err++;
         ret = MAC_TX_ERR;
         break;
       }
@@ -281,6 +284,10 @@ packet_input(void)
   original_dataptr = packetbuf_dataptr();
 #endif
 
+  if(packetbuf_datalen() > 0 && packetbuf_datalen() != ACK_LEN) {
+    g_mac_stats.phy_rx_frames++;
+  }
+
 #if NULLRDC_802154_AUTOACK
   if(packetbuf_datalen() == ACK_LEN) {
     /* Ignore ack packets */
@@ -297,7 +304,6 @@ packet_input(void)
 #endif /* NULLRDC_ADDRESS_FILTER */
   } else {
     int duplicate = 0;
-    g_mac_stats.phy_rx_frames++;
 
 #if NULLRDC_802154_AUTOACK || NULLRDC_802154_AUTOACK_HW
 #if RDC_WITH_DUPLICATE_DETECTION
@@ -331,6 +337,7 @@ packet_input(void)
     }
 #endif /* NULLRDC_SEND_ACK */
     if(!duplicate) {
+      g_mac_stats.mac_rx_frames++;
       NETSTACK_MAC.input();
     }
   }

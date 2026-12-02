@@ -108,7 +108,7 @@ static uint32_t update_sink_energy_uJ(void)
 
 static void print_sink_stats(const char *tag, uint32_t sink_e_uJ)
 {
-  printf("[%s] node=1 time=%lu energy_uJ=%lu tx_ms=%lu rx_ms=%lu sleep_ms=%lu cpu_ms=%lu lpm_ms=%lu mac_req=%lu mac_att=%lu mac_ok=%lu mac_noack=%lu mac_col=%lu mac_rex=%lu mac_drop=%lu phy_tx=%lu rdc_sent=%lu rdc_blk=%lu cca_busy=%lu air_noack=%lu phy_rx=%lu\n",
+  printf("[%s] node=1 time=%lu energy_uJ=%lu tx_ms=%lu rx_ms=%lu sleep_ms=%lu cpu_ms=%lu lpm_ms=%lu mac_req=%lu mac_att=%lu mac_ok=%lu mac_noack=%lu mac_col=%lu mac_rex=%lu mac_drop=%lu phy_calls=%lu phy_ok=%lu phy_err=%lu rdc_sent=%lu rdc_blk=%lu cca_busy=%lu air_noack=%lu phy_rx=%lu mac_rx=%lu\n",
          tag,
          (unsigned long)clock_time(),
          (unsigned long)sink_e_uJ,
@@ -124,12 +124,15 @@ static void print_sink_stats(const char *tag, uint32_t sink_e_uJ)
          (unsigned long)g_mac_stats.tx_collision,
          (unsigned long)g_mac_stats.tx_rexmit,
          (unsigned long)g_mac_stats.tx_drops,
-         (unsigned long)g_mac_stats.phy_tx_frames,
+         (unsigned long)g_mac_stats.phy_tx_calls,
+         (unsigned long)g_mac_stats.phy_tx_ok,
+         (unsigned long)g_mac_stats.phy_tx_err,
          (unsigned long)g_mac_stats.rdc_tx_sent,
          (unsigned long)g_mac_stats.rdc_rx_block,
          (unsigned long)g_mac_stats.cca_busy,
          (unsigned long)g_mac_stats.air_noack,
-         (unsigned long)g_mac_stats.phy_rx_frames);
+         (unsigned long)g_mac_stats.phy_rx_frames,
+         (unsigned long)g_mac_stats.mac_rx_frames);
 }
 
 /* Callback acionado quando o Sink recebe um pacote de dados */

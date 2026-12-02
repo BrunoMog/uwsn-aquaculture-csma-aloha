@@ -247,7 +247,7 @@ PROCESS_THREAD(water_sensor_process, ev, data)
 
     sample_water_sensors(&packet, my_id);
 
-    printf("[SENSOR TX] node=%u seq=%lu time=%lu temp=%d.%02d ph=%d.%02d turb=%u clor=%u cdom=%u energy_uJ=%lu tx_ms=%lu rx_ms=%lu sleep_ms=%lu cpu_ms=%lu lpm_ms=%lu mac_req=%lu mac_att=%lu mac_ok=%lu mac_noack=%lu mac_col=%lu mac_rex=%lu mac_drop=%lu phy_tx=%lu rdc_sent=%lu rdc_blk=%lu cca_busy=%lu air_noack=%lu phy_rx=%lu\n",
+    printf("[SENSOR TX] node=%u seq=%lu time=%lu temp=%d.%02d ph=%d.%02d turb=%u clor=%u cdom=%u energy_uJ=%lu tx_ms=%lu rx_ms=%lu sleep_ms=%lu cpu_ms=%lu lpm_ms=%lu mac_req=%lu mac_att=%lu mac_ok=%lu mac_noack=%lu mac_col=%lu mac_rex=%lu mac_drop=%lu phy_calls=%lu phy_ok=%lu phy_err=%lu rdc_sent=%lu rdc_blk=%lu cca_busy=%lu air_noack=%lu phy_rx=%lu mac_rx=%lu\n",
            packet.node_id,
            (unsigned long)packet.seq_id,
            (unsigned long)packet.send_timestamp,
@@ -269,12 +269,15 @@ PROCESS_THREAD(water_sensor_process, ev, data)
            (unsigned long)g_mac_stats.tx_collision,
            (unsigned long)g_mac_stats.tx_rexmit,
            (unsigned long)g_mac_stats.tx_drops,
-           (unsigned long)g_mac_stats.phy_tx_frames,
+           (unsigned long)g_mac_stats.phy_tx_calls,
+           (unsigned long)g_mac_stats.phy_tx_ok,
+           (unsigned long)g_mac_stats.phy_tx_err,
            (unsigned long)g_mac_stats.rdc_tx_sent,
            (unsigned long)g_mac_stats.rdc_rx_block,
            (unsigned long)g_mac_stats.cca_busy,
            (unsigned long)g_mac_stats.air_noack,
-           (unsigned long)g_mac_stats.phy_rx_frames);
+           (unsigned long)g_mac_stats.phy_rx_frames,
+           (unsigned long)g_mac_stats.mac_rx_frames);
 
     packetbuf_clear();
     packetbuf_copyfrom(&packet, sizeof(water_packet_t));
@@ -323,7 +326,7 @@ PROCESS_THREAD(sensor_final_process, ev, data)
     if(energest_ready && now_s >= (unsigned long)(SIM_DURATION_SEC - 3)) {
       uint32_t final_e_uJ = update_energy_uJ();
       uint16_t my_id = linkaddr_node_addr.u8[0];
-      printf("[SENSOR FINAL] node=%u time=%lu energy_uJ=%lu tx_ms=%lu rx_ms=%lu sleep_ms=%lu cpu_ms=%lu lpm_ms=%lu mac_req=%lu mac_att=%lu mac_ok=%lu mac_noack=%lu mac_col=%lu mac_rex=%lu mac_drop=%lu phy_tx=%lu rdc_sent=%lu rdc_blk=%lu cca_busy=%lu air_noack=%lu phy_rx=%lu\n",
+      printf("[SENSOR FINAL] node=%u time=%lu energy_uJ=%lu tx_ms=%lu rx_ms=%lu sleep_ms=%lu cpu_ms=%lu lpm_ms=%lu mac_req=%lu mac_att=%lu mac_ok=%lu mac_noack=%lu mac_col=%lu mac_rex=%lu mac_drop=%lu phy_calls=%lu phy_ok=%lu phy_err=%lu rdc_sent=%lu rdc_blk=%lu cca_busy=%lu air_noack=%lu phy_rx=%lu mac_rx=%lu\n",
              my_id,
              (unsigned long)clock_time(),
              (unsigned long)final_e_uJ,
@@ -339,12 +342,15 @@ PROCESS_THREAD(sensor_final_process, ev, data)
              (unsigned long)g_mac_stats.tx_collision,
              (unsigned long)g_mac_stats.tx_rexmit,
              (unsigned long)g_mac_stats.tx_drops,
-             (unsigned long)g_mac_stats.phy_tx_frames,
+             (unsigned long)g_mac_stats.phy_tx_calls,
+             (unsigned long)g_mac_stats.phy_tx_ok,
+             (unsigned long)g_mac_stats.phy_tx_err,
              (unsigned long)g_mac_stats.rdc_tx_sent,
              (unsigned long)g_mac_stats.rdc_rx_block,
              (unsigned long)g_mac_stats.cca_busy,
              (unsigned long)g_mac_stats.air_noack,
-             (unsigned long)g_mac_stats.phy_rx_frames);
+             (unsigned long)g_mac_stats.phy_rx_frames,
+             (unsigned long)g_mac_stats.mac_rx_frames);
       final_logged = 1;
     }
   }

@@ -272,6 +272,7 @@ static int send_packet(mac_callback_t mac_callback, void *mac_callback_ptr,
   uint8_t contikimac_was_on;
   int len;
   uint8_t seqno;
+  uint8_t sent_on_air = 0;
 
   /* Exit if RDC and radio were explicitly turned off */
   if (!contikimac_is_on && !contikimac_keep_radio_on) {
@@ -294,6 +295,7 @@ static int send_packet(mac_callback_t mac_callback, void *mac_callback_ptr,
     PRINTDEBUG("contikimac-aloha: send broadcast\n");
 
     if (broadcast_rate_drop()) {
+      g_mac_stats.rdc_rx_block++;
       return MAC_TX_COLLISION;
     }
   } else {
@@ -356,15 +358,19 @@ static int send_packet(mac_callback_t mac_callback, void *mac_callback_ptr,
 
   watchdog_periodic();
   if (is_broadcast) {
-    g_mac_stats.rdc_tx_sent++;
     t0 = RTIMER_NOW();
     while (RTIMER_CLOCK_LT(RTIMER_NOW(), t0 + STROBE_TIME)) {
       watchdog_periodic();
 
       rtimer_clock_t wt;
 
-      g_mac_stats.phy_tx_frames++;
-      NETSTACK_RADIO.transmit(transmit_len);
+      g_mac_stats.phy_tx_calls++;
+      if (NETSTACK_RADIO.transmit(transmit_len) == RADIO_TX_OK) {
+        g_mac_stats.phy_tx_ok++;
+        sent_on_air = 1;
+      } else {
+        g_mac_stats.phy_tx_err++;
+      }
       wt = RTIMER_NOW();
       while (RTIMER_CLOCK_LT(RTIMER_NOW(), wt + INTER_PACKET_INTERVAL)) {
       }
@@ -372,9 +378,13 @@ static int send_packet(mac_callback_t mac_callback, void *mac_callback_ptr,
   } else {
     rtimer_clock_t wt;
 
-    g_mac_stats.rdc_tx_sent++;
-    g_mac_stats.phy_tx_frames++;
-    NETSTACK_RADIO.transmit(transmit_len);
+    g_mac_stats.phy_tx_calls++;
+    if (NETSTACK_RADIO.transmit(transmit_len) == RADIO_TX_OK) {
+      g_mac_stats.phy_tx_ok++;
+      sent_on_air = 1;
+    } else {
+      g_mac_stats.phy_tx_err++;
+    }
     wt = RTIMER_NOW();
     while (RTIMER_CLOCK_LT(RTIMER_NOW(), wt + INTER_PACKET_INTERVAL)) {
     }
@@ -398,8 +408,13 @@ static int send_packet(mac_callback_t mac_callback, void *mac_callback_ptr,
   /* Determine the return value that we will return from the
      function. We must pass this value to the phase module before we
      return from the function.  */
+  if (sent_on_air) {
+    g_mac_stats.rdc_tx_sent++;
+  }
   if (!is_broadcast && !got_strobe_ack) {
-    g_mac_stats.air_noack++;
+    if (sent_on_air) {
+      g_mac_stats.air_noack++;
+    }
     ret = MAC_TX_NOACK;
   } else {
     ret = MAC_TX_OK;
@@ -506,6 +521,10 @@ static void input_packet(void) {
   original_dataptr = packetbuf_dataptr();
 #endif
 
+  if (packetbuf_datalen() > 0 && packetbuf_datalen() != ACK_LEN) {
+    g_mac_stats.phy_rx_frames++;
+  }
+
   if (packetbuf_datalen() == ACK_LEN) {
     /* Ignore ack packets */
     PRINTF("contikimac-aloha: ignored ack\n");
@@ -519,7 +538,6 @@ static void input_packet(void) {
          packetbuf_holds_broadcast())) {
       /* This is a regular packet that is destined to us or to the
          broadcast address. */
-      g_mac_stats.phy_rx_frames++;
 
       /* If FRAME_PENDING is set, we are receiving a packets in a burst */
       we_are_receiving_burst = packetbuf_attr(PACKETBUF_ATTR_PENDING);
@@ -535,6 +553,7 @@ static void input_packet(void) {
       PRINTDEBUG("contikimac-aloha: data (%u)\n", packetbuf_datalen());
 
       if (!duplicate) {
+        g_mac_stats.mac_rx_frames++;
         NETSTACK_MAC.input();
       }
       return;
