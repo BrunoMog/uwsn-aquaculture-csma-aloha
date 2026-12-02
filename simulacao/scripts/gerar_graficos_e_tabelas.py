@@ -256,12 +256,16 @@ def generate_tables(all_metrics, aloha_7k, hours_data):
                 "Esuc_ComSink_mJ": round(d["e_sucesso_com_sink_mJ"], 1),
                 "Esuc_5sens_mJ": round(d["e_sucesso_5sens_mJ"], 1),
                 "Esuc_6nos_mJ": round(d["e_sucesso_6nos_mJ"], 1),
-                "RDC_PhyTX": round(d["rdc_phy_tx"], 1),
+                "AirSent_per_L7_TX": round(d["air_sent_per_l7_tx"], 2),
+                "RDC_PhyCalls": round(d["rdc_phy_calls"], 1),
+                "RDC_PhyOK": round(d["rdc_phy_ok"], 1),
+                "RDC_PhyErr": round(d["rdc_phy_err"], 1),
                 "RDC_Sent": round(d["rdc_rdc_sent"], 1),
                 "RDC_RxBlock": round(d["rdc_rdc_blk"], 1),
                 "RDC_CCABusy": round(d["rdc_cca_busy"], 1),
                 "RDC_AirNoACK": round(d["rdc_air_noack"], 1),
                 "RDC_PhyRX": round(d["rdc_phy_rx"], 1),
+                "RDC_MacRX": round(d["rdc_mac_rx"], 1),
                 "E_Ac43B_5Sens_J": round(d["acoustic_43B_sensors_J"], 3),
                 "E_Ac24B_5Sens_J": round(d["acoustic_24B_sensors_J"], 3),
                 "E_Ac43B_6Nos_J": round(d["acoustic_43B_6nodes_J"], 3),
@@ -331,28 +335,28 @@ def generate_tables(all_metrics, aloha_7k, hours_data):
             )
     lines.append("")
 
-    lines.append("## Tabela 4b — Eventos Físicos do RDC (5 Sensores, Média n = 5), Separados dos Status de Callback MAC")
+    lines.append("## Tabela 4b — Eventos Físicos Harmonizados do RDC/Rádio (5 Sensores, Média n = 5)")
     lines.append("")
-    lines.append("- `phy_tx`: quadros físicos irradiados (inclui cada strobe do ContikiMAC); `rdc_sent`: envios RDC que chegaram ao ar (1 por quadro de dados/broadcast); `rdc_blk`: envios recusados localmente por rádio ocupado/recepção em curso (não chegam ao ar); `cca_busy`: CCA ocupado antes do envio; `air_noack`: quadros irradiados sem ACK; `phy_rx`: quadros recebidos e entregues ao MAC.")
+    lines.append("- Semântica uniforme nos 4 drivers RDC: `phy_calls` = chamadas a `NETSTACK_RADIO.transmit()`; `phy_ok` = chamadas concluídas com `RADIO_TX_OK` (quadro efetivamente irradiado); `phy_err` = chamadas abortadas com `RADIO_TX_COLLISION`/erro (`phy_calls = phy_ok + phy_err`); `rdc_sent` = envios de pacote RDC com $\\ge 1$ quadro irradiado (`RADIO_TX_OK`); `rdc_blk` = bloqueios locais antes de acionar o rádio (`receiving`/`pending`/`burst`/`broadcast_rate_drop`); `cca_busy` = canal ocupado no CCA; `air_noack` = envios unicast irradiados sem ACK válido; `phy_rx` = quadros não-ACK entregues pelo rádio ao RDC (pós-filtro de endereço em hardware `ADR_DECODE` do CC2420); `mac_rx` = quadros aceitos e entregues a `NETSTACK_MAC.input()` (`phy_rx >= mac_rx`).")
     lines.append("")
-    lines.append("| Config. | Int. | phy_tx | rdc_sent | rdc_blk | cca_busy | air_noack | phy_rx | MAC col | MAC noack |")
-    lines.append("| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |")
+    lines.append("| Config. | Int. | phy_calls | phy_ok | phy_err | rdc_sent | rdc_blk | cca_busy | air_noack | phy_rx | mac_rx |")
+    lines.append("| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |")
     for sec in INTERVALS_SUB:
         for tag in UWM_ORDER:
             d = all_metrics[tag][sec]
             lines.append(
-                f"| **{CONFIG_META[tag]['short']}** | {sec} s | {d['rdc_phy_tx']:.0f} | {d['rdc_rdc_sent']:.0f} | "
-                f"{d['rdc_rdc_blk']:.0f} | {d['rdc_cca_busy']:.0f} | {d['rdc_air_noack']:.0f} | {d['rdc_phy_rx']:.0f} | "
-                f"{d['mac_col']:.0f} | {d['mac_noack']:.0f} |"
+                f"| **{CONFIG_META[tag]['short']}** | {sec} s | {d['rdc_phy_calls']:.0f} | {d['rdc_phy_ok']:.0f} | "
+                f"{d['rdc_phy_err']:.0f} | {d['rdc_rdc_sent']:.0f} | {d['rdc_rdc_blk']:.0f} | "
+                f"{d['rdc_cca_busy']:.0f} | {d['rdc_air_noack']:.0f} | {d['rdc_phy_rx']:.0f} | {d['rdc_mac_rx']:.0f} |"
             )
     lines.append("")
 
     # -----------------------------------------------------------------------
     # TABELA 4c: Energia ajustada a duracao acustica do quadro (7 kbps)
     # -----------------------------------------------------------------------
-    lines.append("## Tabela 4c — Abstração Energest (250 kbps, primária) vs. Modelo Ajustado à Duração Acústica do Quadro (7 kbps)")
+    lines.append("## Tabela 4c — Abstração Primária Energest (250 kbps) vs. Aproximação Analítica Ajustada a 7 kbps")
     lines.append("")
-    lines.append("- Modelo complementar: $t_{\\text{TX,ac}} = N_{\\text{rdc\\_sent}} \\cdot T_{\\text{ac}}$ ($T_{\\text{ac}} = 27{,}43$ ms p/ 24 B ou $49{,}14$ ms p/ 43 B); cada quadro recebido ($N_{\\text{phy\\_rx}}$) passa a durar $T_{\\text{ac}}$. Em modos sempre ligados (B_ON, C2) o tempo ligado total é conservado (o TX adicional sai da escuta ociosa); em modos com *duty cycling* (B, C1) o tempo adicional sai do *sleep*. No ContikiMAC o trem de *strobes* de 250 kbps não é replicado (1 quadro acústico por envio), logo o ajuste é um limite inferior para B.")
+    lines.append("- **Escopo e ressalvas explícitas:** não constitui simulação física nativa do UWM1000, mas uma análise complementar de sensibilidade que substitui a duração dos quadros medidos em `rdc_sent` e `phy_rx` por $T_{\\text{ac}} = 27{,}43$ ms (24 B de *payload* puro) ou $49{,}14$ ms (hipótese de enquadramento de 43 B herdada do quadro Contiki/802.15.4). Nos modos *Always-On* (B_ON, C2), o tempo ligado total é conservado; nos modos com *duty cycling* (B, C1), o tempo extra sai do *sleep*. Como `ADR_DECODE` filtra quadros unicast de terceiros em hardware no CC2420 e o trem de *strobes* de 250 kbps não é replicado em B (`1` quadro acústico por `rdc_sent`), os valores de B e C1 representam limites inferiores conservadores frente a *overhearing*/*strobing* acústico.")
     lines.append("")
     lines.append("| Config. | Int. | E. 5 Sens. Energest (J) | E. 5 Sens. Ac. 24 B (J) | E. 5 Sens. Ac. 43 B (J) | $E_{\\text{TX}}$ Energest (J) | $E_{\\text{TX}}$ Ac. 43 B (J) | E. Rede Energest (J) | E. Rede Ac. 43 B (J) |")
     lines.append("| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |")
@@ -396,14 +400,14 @@ def generate_tables(all_metrics, aloha_7k, hours_data):
     # -----------------------------------------------------------------------
     lines.append("## Tabela 6 — Modelo Analítico Canônico do Pure ALOHA ($P_{\\text{col}} = 1 - e^{-2G}$, $G = \\lambda T$): 250 kbps vs. 7 kbps, Mesmo Tamanho de Quadro")
     lines.append("")
-    lines.append(f"- $\\lambda_0 = (5/I) \\cdot \\bar h$ com $\\bar h = {aloha_7k['avg_hops']:.2f}$ (carga inicial ofertada, sem retransmissões); $\\lambda_{{\\text{{eff}}}} = (5/I) \\cdot$ (tentativas L2 medidas por pacote originado em C2), que inclui saltos e retransmissões.")
-    lines.append("- Hipóteses: (i) domínio de colisão único, sem captura; (ii) chegadas aproximadas por Poisson; (iii) *beacons* do Collect e ACKs fora de $\\lambda$. Forma canônica $2T$ (sem somar $\\tau_p$).")
+    lines.append(f"- $\\lambda_0 = (5/I) \\cdot \\bar h$ com $\\bar h = {aloha_7k['avg_hops']:.2f}$ (carga inicial ofertada, sem retransmissões); $\\lambda_{{\\text{{ar}}}} = (5/I) \\cdot (N_{{\\text{{rdc\\_sent}}}}/N_{{\\text{{TX}}}})$ medido em C2, usando **apenas transmissões que efetivamente ocuparam o canal com `RADIO_TX_OK`** (excluindo bloqueios locais `rdc_blk` e falhas `phy_err`).")
+    lines.append("- Hipóteses: (i) domínio de colisão único, sem captura; (ii) chegadas aproximadas por Poisson; (iii) *beacons* do Collect e ACKs fora de $\\lambda$; (iv) 43 B representa hipótese analítica de enquadramento (ao lado do *payload* puro de 24 B). Forma canônica $2T$ (sem somar $\\tau_p$).")
     lines.append("")
-    lines.append("| Int. | $\\lambda_0$ (quadros/s) | $P_{\\text{col}}$ 24 B @ 250 kbps (0,768 ms) | $P_{\\text{col}}$ 24 B @ 7 kbps (27,43 ms) | $P_{\\text{col}}$ 43 B @ 250 kbps (1,376 ms) | $P_{\\text{col}}$ 43 B @ 7 kbps (49,14 ms) | $\\lambda_{\\text{eff}}$ (quadros/s) | **$P_{\\text{col}}$ 43 B @ 7 kbps c/ $\\lambda_{\\text{eff}}$** |")
+    lines.append("| Int. | $\\lambda_0$ (quadros/s) | $P_{\\text{col}}$ 24 B @ 250 kbps (0,768 ms) | $P_{\\text{col}}$ 24 B @ 7 kbps (27,43 ms) | $P_{\\text{col}}$ 43 B @ 250 kbps (1,376 ms) | $P_{\\text{col}}$ 43 B @ 7 kbps (49,14 ms) | $\\lambda_{\\text{ar}}$ (quadros/s) | **$P_{\\text{col}}$ 43 B @ 7 kbps c/ $\\lambda_{\\text{ar}}$** |")
     lines.append("| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |")
     for r in aloha_7k["intervals"]:
-        le = f"{r['lam_eff_hz']:.2f}" if "lam_eff_hz" in r else "—"
-        pe = f"**{r['Pcol_eff_7k_43B_pct']:.1f}%**" if "lam_eff_hz" in r else "—"
+        le = f"{r['lam_air_hz']:.2f}" if "lam_air_hz" in r else "—"
+        pe = f"**{r['Pcol_air_7k_43B_pct']:.1f}%**" if "lam_air_hz" in r else "—"
         lines.append(
             f"| **{r['sec']} s** | {r['lam0_hz']:.2f} | {r['Pcol0_250_24B_pct']:.2f}% | {r['Pcol0_7k_24B_pct']:.1f}% | "
             f"{r['Pcol0_250_43B_pct']:.2f}% | {r['Pcol0_7k_43B_pct']:.1f}% | {le} | {pe} |"
@@ -443,18 +447,22 @@ def generate_tables(all_metrics, aloha_7k, hours_data):
     # TABELA 8: Autonomia em Escala de Horas (LiFePO4 12 V 10 Ah, DoD 80%)
     # -----------------------------------------------------------------------
     h0 = hours_data[0]
-    lines.append("## Tabela 8 — Projeção Teórica em Escala de Horas (LiFePO4 12 V / 10 Ah, DoD 80% = 345,6 kJ/nó)")
+    lines.append("## Tabela 8 — Projeção Teórica em Escala de Horas (LiFePO4 12 V / 10 Ah, DoD 80% = 345,6 kJ/nó): Modelo Primário Energest vs. Ajustado 7 kbps (43 B)")
     lines.append("")
-    lines.append(f"- Decomposição sem dupla contagem: $E_{{\\text{{dia}}}} = P_{{\\text{{sleep}}}}(86400 - t_{{\\text{{ativo}}}}) + P_{{\\text{{bg,RDC}}}}\\, t_{{\\text{{ativo}}}} + N_{{\\text{{pkt/dia}}}}\\, e_{{\\text{{marg}}}}$, com $P_{{\\text{{bg,RDC}}}}$ e $e_{{\\text{{marg}}}}$ obtidos de $P(I) = P_{{\\text{{bg}}}} + r(I)\\, e_{{\\text{{marg}}}}$ entre os dois regimes sem congestão (30 s e 8 s, ambos com PDR = 100%). Config. B: $P_{{\\text{{bg,RDC}}}} = {h0['p_bg_5sens_mW']/5:.2f}$ mW/nó, $e_{{\\text{{marg}}}} = {h0['e_marg_pkt_mJ']:.1f}$ mJ/pacote originado (rede); N4: $e_{{\\text{{marg,N4}}}} = {h0['e_marg_n4_mJ']:.1f}$ mJ/pacote. Hipótese: janela ativa de 10 s por ciclo.")
+    lines.append(f"- **Sem dupla contagem em ambos os modelos:** $E_{{\\text{{dia}}}} = P_{{\\text{{sleep}}}}(86400 - t_{{\\text{{ativo}}}}) + P_{{\\text{{bg,RDC}}}}\\, t_{{\\text{{ativo}}}} + N_{{\\text{{pkt/dia}}}}\\, e_{{\\text{{marg}}}}$, calibrados entre 30 s e 8 s ($P(I) = P_{{\\text{{bg}}}} + r(I)\\, e_{{\\text{{marg}}}}$).")
+    lines.append(f"- **Modelo Primário Energest (Config. B):** $P_{{\\text{{bg,RDC}}}} = {h0['p_bg_5sens_mW']/5:.2f}$ mW/nó, $e_{{\\text{{marg}}}} = {h0['e_marg_pkt_mJ']:.1f}$ mJ/pkt (rede) e $e_{{\\text{{marg,N4}}}} = {h0['e_marg_n4_mJ']:.1f}$ mJ/pkt.")
+    lines.append(f"- **Modelo Ajustado Acústico 7 kbps / 43 B (Config. B):** $P_{{\\text{{bg,RDC,ac}}}} = {h0['p_bg_5sens_ac_mW']/5:.2f}$ mW/nó, $e_{{\\text{{marg,ac}}}} = {h0['e_marg_pkt_ac_mJ']:.1f}$ mJ/pkt (rede) e $e_{{\\text{{marg,N4,ac}}}} = {h0['e_marg_n4_ac_mJ']:.1f}$ mJ/pkt. A janela ativa de 10 s/ciclo no modo *Sleep* programado é uma **hipótese projetada de implementação futura** (não validada experimentalmente).")
     lines.append("")
-    lines.append("| Int. | Pkts/Dia | E/Dia CSMA Sleep (kJ) | E. Comunic./Dia (kJ) | Autonomia CSMA Sleep (Méd. / N4) | Autonomia CSMA RDC 24 h (Méd. / N4) | Autonomia ALOHA-RDC | Autonomia ALOHA Always-On |")
-    lines.append("| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |")
+    lines.append("| Int. | Pkts/Dia | CSMA Sleep Energest (Méd. / N4) | CSMA Sleep Ac. 7 kbps (Méd. / N4) | CSMA RDC 24 h (Energest / Ac. 7 kbps) | ALOHA-RDC (Energest / Ac. 7 kbps) | ALOHA Always-On (Energest / Ac.) |")
+    lines.append("| :---: | :---: | :---: | :---: | :---: | :---: | :---: |")
     for r in hours_data:
         lines.append(
-            f"| **{r['label']}** | {r['pkts_tx_day']} | {r['e_day_sleep_J']/1000:.2f} | {r['e_day_comm_J']/1000:.3f} | "
-            f"**{r['days_bat_sleep_dod80']:.0f} d ({r['months_bat_sleep_dod80']:.1f} m) / {r['days_n4_sleep_dod80']:.0f} d** | "
-            f"{r['days_bat_rdc_on_dod80']:.0f} d / {r['days_n4_rdc_on_dod80']:.0f} d | "
-            f"{r['days_aloha_rdc_dod80']:.1f} d | **{r['days_aloha_on_dod80']:.1f} d** |"
+            f"| **{r['label']}** | {r['pkts_tx_day']} | "
+            f"**{r['days_bat_sleep_dod80']:.0f} / {r['days_n4_sleep_dod80']:.0f} d** | "
+            f"**{r['days_bat_sleep_ac_dod80']:.0f} / {r['days_n4_sleep_ac_dod80']:.0f} d** | "
+            f"{r['days_bat_rdc_on_dod80']:.0f} / {r['days_bat_rdc_on_ac_dod80']:.0f} d | "
+            f"{r['days_aloha_rdc_dod80']:.1f} / {r['days_aloha_rdc_ac_dod80']:.1f} d | "
+            f"**{r['days_aloha_on_dod80']:.1f} / {r['days_aloha_on_ac_dod80']:.1f} d** |"
         )
     lines.append("")
 
@@ -770,7 +778,7 @@ def generate_plots(all_metrics, aloha_7k, hours_data):
     pcol_250_43 = [r["Pcol0_250_43B_pct"] for r in a_rows]
     pcol_7k_24 = [r["Pcol0_7k_24B_pct"] for r in a_rows]
     pcol_7k_43 = [r["Pcol0_7k_43B_pct"] for r in a_rows]
-    pcol_eff_43 = [r.get("Pcol_eff_7k_43B_pct", r["Pcol0_7k_43B_pct"]) for r in a_rows]
+    pcol_air_43 = [r.get("Pcol_air_7k_43B_pct", r["Pcol0_7k_43B_pct"]) for r in a_rows]
 
     ax_a.plot(x_sub, pcol_250_43, color="#1f5a99", marker="o", linestyle="--", linewidth=2.0,
               label="CC2420 250 kbps (43 B, $T = 1{,}38$ ms, $\\lambda_0$)")
@@ -778,8 +786,8 @@ def generate_plots(all_metrics, aloha_7k, hours_data):
               label="UWM1000 7 kbps (24 B, $T = 27{,}43$ ms, $\\lambda_0$)")
     ax_a.plot(x_sub, pcol_7k_43, color="#d62728", marker="^", linestyle="-", linewidth=2.2,
               label="UWM1000 7 kbps (43 B, $T = 49{,}14$ ms, $\\lambda_0$)")
-    ax_a.plot(x_sub, pcol_eff_43, color="#7a0019", marker="D", linestyle=":", linewidth=1.9,
-              label="UWM1000 7 kbps (43 B, carga efetiva $\\lambda_{\\mathrm{eff}}$)")
+    ax_a.plot(x_sub, pcol_air_43, color="#7a0019", marker="D", linestyle=":", linewidth=1.9,
+              label="UWM1000 7 kbps (43 B, carga no ar $\\lambda_{\\mathrm{ar}}$)")
 
     for i in [0, 1, 2, 3, 4]:
         dx = 12 if i in (1, 2) else (0 if i == 4 else 8)
@@ -789,7 +797,7 @@ def generate_plots(all_metrics, aloha_7k, hours_data):
                       fontweight="bold", color="#a31616",
                       bbox=dict(boxstyle="round,pad=0.10", fc="white", ec="none", alpha=0.85))
         if i == 0:
-            ax_a.annotate(f"{pcol_eff_43[0]:.1f}%", xy=(0, pcol_eff_43[0]), xytext=(10, 4),
+            ax_a.annotate(f"{pcol_air_43[0]:.1f}%", xy=(0, pcol_air_43[0]), xytext=(10, 4),
                           textcoords="offset points", ha="left", fontsize=7.3,
                           fontweight="bold", color="#7a0019")
             ax_a.annotate(f"{pcol_250_43[0]:.1f}%", xy=(0, pcol_250_43[0]), xytext=(8, 4),
@@ -998,27 +1006,31 @@ def generate_plots(all_metrics, aloha_7k, hours_data):
     d_slp_n4 = [r["days_n4_sleep_dod80"] for r in hours_data]
     d_rdc_med = [r["days_bat_rdc_on_dod80"] for r in hours_data]
     d_aon = [r["days_aloha_on_dod80"] for r in hours_data]
+    d_rdc_ac = [r["days_bat_rdc_on_ac_dod80"] for r in hours_data]
 
-    b1 = ax_h2.bar([p - 1.5 * wh for p in hp], d_slp_med, width=wh, color="#1b9e77", label="CSMA Sleep 8 mW (Nó Médio)")
+    b1 = ax_h2.bar([p - 1.5 * wh for p in hp], d_slp_med, width=wh, color="#1b9e77", label="CSMA Sleep 8 mW (Méd., Energest)")
     b2 = ax_h2.bar([p - 0.5 * wh for p in hp], d_slp_n4, width=wh, color="#66c2a5", edgecolor="#11664c",
-                   label="CSMA Sleep 8 mW (Nó Gargalo N4)")
-    b3 = ax_h2.bar([p + 0.5 * wh for p in hp], d_rdc_med, width=wh, color="#1f5a99", label="CSMA ContikiMAC 24h (Nó Médio)")
+                   label="CSMA Sleep 8 mW (N4, Energest)")
+    b3 = ax_h2.bar([p + 0.5 * wh for p in hp], d_rdc_med, width=wh, color="#1f5a99", label="CSMA ContikiMAC 24h (Energest)")
     b4 = ax_h2.bar([p + 1.5 * wh for p in hp], d_aon, width=wh, color="#ff7f0e", label="ALOHA Always-On (Contínuo)")
-    ax_h2.set_title("(b) Autonomia Útil — LiFePO4 12 V 10 Ah (DoD 80% = 345,6 kJ)")
+    ax_h2.plot([p + 0.5 * wh for p in hp], d_rdc_ac, color="#08306b", marker="D", linestyle="none",
+               markersize=4.8, label=f"CSMA 24h (Ajuste 7 kbps: {d_rdc_ac[0]:.0f}–{d_rdc_ac[-1]:.0f} d)")
+    ax_h2.set_title("(b) Autonomia Teórica (DoD 80% = 345,6 kJ — Modelo Energest + 7 kbps)")
     ax_h2.set_xlabel("Intervalo de Amostragem Operacional (Horas)")
     ax_h2.set_ylabel("Autonomia Útil Estimada (dias)")
     ax_h2.set_xticks(hp)
     ax_h2.set_xticklabels(hl)
     ax_h2.set_ylim(0, 720)
-    ax_h2.legend(fontsize=7.3, loc="upper center", ncol=2)
+    ax_h2.legend(fontsize=7.1, loc="upper center", ncol=2)
 
     for g_idx, (grp, col) in enumerate(((b1, "#11664c"), (b2, "#11664c"), (b3, "#1f5a99"), (b4, "#b85d00"))):
-        for bar in grp:
+        for i_b, bar in enumerate(grp):
             v = bar.get_height()
+            y_top = max(v, d_rdc_ac[i_b]) if g_idx == 2 else v
             lbl = f"{v:.1f}d" if v < 10 else f"{v:.0f}d"
             dx = -3 if g_idx == 0 else (3 if g_idx == 1 else 0)
-            dy = 10 if g_idx == 0 else 3
-            ax_h2.annotate(lbl, xy=(bar.get_x() + bar.get_width() / 2, v), xytext=(dx, dy),
+            dy = 10 if g_idx == 0 else (6 if g_idx == 2 else 3)
+            ax_h2.annotate(lbl, xy=(bar.get_x() + bar.get_width() / 2, y_top), xytext=(dx, dy),
                            textcoords="offset points", ha="center", fontsize=6.8, fontweight="bold", color=col)
 
     save_fig(fig, "08_escala_horas_e_autonomia_12v")
@@ -1029,10 +1041,10 @@ def generate_plots(all_metrics, aloha_7k, hours_data):
 if __name__ == "__main__":
     print(">>> Agregando 120 replicacoes multi-semente (n = 5, A pareada a B) e gerando graficos padrao IEEE...")
     all_metrics = load_all_multiseed()
-    l2_eff_c2 = {s: all_metrics["UWM1000_ALOHA_ON"][s]["l2_per_l7_tx"] for s in INTERVALS_SUB}
+    air_sent_c2 = {s: all_metrics["UWM1000_ALOHA_ON"][s]["air_sent_per_l7_tx"] for s in INTERVALS_SUB}
     aloha_7k = compute_pure_aloha_7kbps_model(
         avg_hops=all_metrics["UWM1000_CSMA"][8]["avg_hops_delivered"],
-        l2_att_per_pkt=l2_eff_c2,
+        air_sent_per_pkt=air_sent_c2,
     )
     hours_data = compute_hours_projection(
         all_metrics["UWM1000_CSMA"],

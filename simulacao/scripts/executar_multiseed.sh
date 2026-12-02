@@ -226,6 +226,17 @@ for tag, (modem, mac, rdc, cca, intervals) in expected.items():
                     problems.append(f"[SINK FINAL] {n_sink}/1")
                 if "[SENSOR TX]" not in txt:
                     problems.append("sem [SENSOR TX]")
+                for m_fin in re.finditer(r"\[(?:SENSOR|SINK) FINAL\] node=(\d+)\s+(.*)", txt):
+                    kv = {k: int(v) for k, v in re.findall(r"(\w+)=(\d+)\b", m_fin.group(2))}
+                    if "phy_calls" not in kv or "mac_rx" not in kv:
+                        problems.append(f"contadores RDC harmonizados ausentes no node {m_fin.group(1)}")
+                        break
+                    if kv["phy_calls"] != kv["phy_ok"] + kv["phy_err"]:
+                        problems.append(f"invariante phy_calls != phy_ok+phy_err no node {m_fin.group(1)}")
+                        break
+                    if kv["phy_rx"] < kv["mac_rx"]:
+                        problems.append(f"invariante phy_rx < mac_rx no node {m_fin.group(1)}")
+                        break
             if problems:
                 errors += 1
                 print(f"  [ERRO] {name}: " + "; ".join(problems))
