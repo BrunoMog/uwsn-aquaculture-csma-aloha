@@ -1,0 +1,542 @@
+\documentclass[journal]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{cite}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, positioning, arrows.meta}
+
+% Nomes em portugues compativeis com IEEEtran sem depender de babel-portuguese
+\renewcommand{\abstractname}{Resumo}
+\renewcommand{\IEEEkeywordsname}{Palavras-chave}
+\renewcommand{\figurename}{Fig.}
+\renewcommand{\tablename}{TABELA}
+\renewcommand{\refname}{Referências}
+
+\graphicspath{{simulacao/resultados/graficos/}}
+
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{9pt plus 2pt minus 2pt}
+\setlength{\dblfloatsep}{8pt plus 2pt minus 2pt}
+
+\markboth{IF747 — Tópicos Avançados de Redes de Computadores,~CIn-UFPE,~2026}%
+{B. A. S. Bezerra: Avaliação Energética e de Acesso ao Meio (CSMA vs. ALOHA) em UWSN para Piscicultura}
+
+\begin{document}
+
+\title{Avaliação Energética e de Acesso ao Meio (CSMA vs. Pure ALOHA) em uma Rede de Sensores Subaquática para Piscicultura com Cooja MRM e LinkQuest UWM1000}
+
+\author{Bruno~Antonio~dos~Santos~Bezerra,~CIn-UFPE%
+\thanks{Relatório final do projeto desenvolvido para a disciplina IF747 — Tópicos Avançados de Redes de Computadores, Centro de Informática (CIn), Universidade Federal de Pernambuco (UFPE), Recife, PE, Brasil. E-mail: basb@cin.ufpe.br}}
+
+\maketitle
+
+\begin{abstract}
+O monitoramento contínuo da qualidade da água em tanques de piscicultura auxilia a detecção precoce de degradações ambientais, mas impõe restrições severas às redes de sensores sem fio subaquáticas (UWSNs) devido à atenuação do meio aquoso, ao multipercurso e ao elevado consumo elétrico dos modems acústicos. Este trabalho apresenta o projeto, a instrumentação de camada de enlace e a avaliação multi-semente por simulação no Cooja/Contiki~3.0 de uma UWSN \textit{multi-hop} baseada em motes Zolertia~Z1 e nos parâmetros nominais do modem comercial \textbf{LinkQuest SoundLink UWM1000} (\textit{Shallow Water, Super Low Power}). Emprega-se o modelo \textit{Multi-path Ray-tracer Medium} (MRM) com equivalência de comprimento de onda ($\lambda = 4{,}20$~cm) e quatro paredes refletoras para induzir roteamento \textit{multi-hop} de até três saltos, com todos os cinco sensores transmitindo cinco variáveis sintéticas da água em um pacote compacto de 24~bytes. A fim de isolar separadamente o impacto do \textbf{perfil energético do hardware acústico} e do \textbf{protocolo MAC/RDC}, executaram-se \textbf{145 simulações} ($n = 5$ sementes independentes em 1~s, 2~s, 4~s, 8~s e 30~s) cobrindo cinco configurações no mesmo canal MRM subaquático — \textbf{A}~(referência energética nativa Z1/CC2420 + CSMA/ContikiMAC), \textbf{B}~(UWM1000 + CSMA/ContikiMAC~8~Hz), \textbf{B\_ON}~(controle CSMA + NullRDC \textit{Always-On}), \textbf{C1}~(UWM1000 + Pure ALOHA-RDC~10\%) e \textbf{C2}~(UWM1000 + Pure ALOHA \textit{Always-On}) — além de uma referência aérea em RF~2,4~GHz e do confronto com o estudo base de Guilherme~(2024). Colocando a \textbf{energia total gasta} em primeiro plano, os resultados demonstram que: (i)~modelar o perfil elétrico do UWM1000 eleva a energia total dos seis nós em $22{,}1\times$ a $26{,}3\times$ frente à referência CC2420 (\textbf{A~$\times$~B}: $2{,}58$~J vs. $60{,}88$~J em 8~s); (ii)~\textbf{C1}~(ALOHA-RDC~10\%) colapsa por surdez do receptor sem \textit{strobe} (PDR de $12{,}00 \pm 1{,}90$\% em 8~s, índice de Jain $J_{\text{PDR}} = 0{,}466$, $52{,}5$ tentativas L2/pkt entregue), consumindo ainda mais energia total ($67{,}24$~J) que \textbf{B} ($60{,}88$~J, PDR de $99{,}50 \pm 1{,}12$\%); (iii)~\textbf{C2}~(ALOHA \textit{Always-On}) recupera a entrega no rádio emulado de 250~kbps ao custo de explodir a energia total para $543{,}55$~J em 8~s ($8{,}9\times$~\textbf{B}) e $1490{,}11$~J em 30~s ($22{,}6\times$~\textbf{B}), reduzindo a autonomia útil (LiFePO$_4$ 12~V~/~10~Ah, DoD~80\%) de 481--497~dias (\textbf{B} sob \textit{Sleep} programado de 8~mW) para apenas \textbf{5,3~dias}; e (iv)~a análise analítica na taxa real de 7~kbps do UWM1000 mostra que a probabilidade de colisão por tentativa em Pure ALOHA salta de $2{,}45$\% (250~kbps) para $54{,}3$\% em 1~s.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Redes de sensores sem fio subaquáticas (UWSN), piscicultura, Cooja MRM, LinkQuest UWM1000, CSMA, Pure ALOHA, energia total, eficiência energética, \textit{multi-hop}.
+\end{IEEEkeywords}
+
+\section{Introdução}
+\IEEEPARstart{A}{ }piscicultura semi-intensiva de espécies tropicais, como a tilápia-do-Nilo (\textit{Oreochromis niloticus}), requer acompanhamento contínuo das condições físico-químicas da água para preservar a saúde do plantel, otimizar a conversão alimentar e prevenir eventos abruptos de mortalidade~\cite{boyd1998}. Variáveis como temperatura ($26$--$30\,^\circ\text{C}$), potencial hidrogeniônico (pH entre $6{,}5$ e $8{,}5$), turbidez ($20$--$50$~NTU), concentração de clorofila-\textit{a} ($10$--$40\;\mu\text{g/L}$) e fluorescência de matéria orgânica dissolvida (fDOM, $10$--$30$~ppb em equivalentes de sulfato de quinina — QSU, utilizada como \textit{proxy} óptico de CDOM) sintetizam aspectos térmicos, fotossintéticos e ópticos dos viveiros~\cite{boyd1998,chen2015}.
+
+As Redes de Sensores Sem Fio Subaquáticas (\textit{Underwater Wireless Sensor Networks} — UWSNs) oferecem uma alternativa escalável para telemetria distribuída em tanques e açudes~\cite{akyildiz2005,felemban2015}. Como ondas de radiofrequência (RF) em 2,4~GHz sofrem atenuação severa na água, a comunicação acústica predomina em enlaces submersos~\cite{akyildiz2005,zia2021}. Todavia, canais hidroacústicos impõem velocidade de propagação cinco ordens de grandeza inferior à da luz ($c_{\text{água}} \approx 1500\text{ m/s}$), largura de banda restrita, multipercurso intenso em tanques rasos e modems cujo consumo elétrico em transmissão e recepção situa-se na ordem de watts~\cite{felemban2015,linkquest_uwm1000}.
+
+Em particular, a escolha do mecanismo de controle de acesso ao meio (MAC) e do ciclo de trabalho do rádio (\textit{Radio Duty Cycling} — RDC) determina diretamente tanto a taxa de entrega de pacotes (PDR) quanto a \textbf{energia total gasta} pela rede. Enquanto protocolos com detecção de portadora (\textit{Carrier Sense Multiple Access} — CSMA) associados a RDC assíncrono com \textit{strobing} (ContikiMAC) mantêm o transceptor em repouso na maior parte do tempo, protocolos sem escuta prévia como o \textbf{Pure ALOHA} expõem a rede a um dilema crítico entre surdez do receptor (quando operados com \textit{duty cycling} sem \textit{strobe}) e explosão da energia total de escuta ociosa (quando operados em modo \textit{Always-On}).
+
+Para responder de modo rigoroso e controlado a essas questões no ambiente Cooja/Contiki~3.0, este artigo organiza suas contribuições em quatro eixos complementares:
+\begin{enumerate}
+  \item \textbf{Modelagem de hardware voltado a águas rasas e abstração MRM:} parametrização elétrica e de taxa útil segundo o \textit{datasheet} do \textbf{LinkQuest SoundLink UWM1000}~\cite{linkquest_uwm1000}, operando sobre o modelo MRM com frequência equivalente de comprimento de onda ($\lambda = 4{,}20$~cm) e quatro paredes refletoras que induzem roteamento \textit{multi-hop} de até três saltos;
+  \item \textbf{Matriz experimental controlada separando hardware, MAC e RDC (145 simulações):} avaliação multi-semente ($n = 5$) comparando cinco arquiteturas no mesmo canal MRM subaquático — referência energética nativa Z1/CC2420 + CSMA (\textbf{A}), UWM1000 + CSMA/ContikiMAC (\textbf{B}), controle de isolamento CCA sob rádio sempre ligado (\textbf{B\_ON}), UWM1000 + Pure ALOHA-RDC~10\% (\textbf{C1}) e UWM1000 + Pure ALOHA \textit{Always-On} (\textbf{C2}) — com correção do bloqueio em \texttt{MAC\_TX\_COLLISION} e desabilitação explícita do CCA de hardware (\texttt{STXONCCA}) nos drivers ALOHA;
+  \item \textbf{Energia total em primeiro plano e monitoramento detalhado:} apresentação estruturada iniciando pela \textbf{energia total da rede} (5 sensores, \textit{Sink} e total de 6 nós em Joules), evolução temporal $E(t)$, consumo por nó e decomposição absoluta em Joules (\textit{TX}, \textit{RX/Listen}, \textit{Sleep}, MCU), seguida de PDR, latência, \textbf{Índice de Justiça de Jain} ($J_{\text{PDR}}$), contadores simétricos de camada de enlace (tentativas L2/L7, retransmissões, quedas e trocas de rota), modelo analítico de vulnerabilidade Pure ALOHA em 7~kbps e, por fim, $E_{\text{sucesso}}$;
+  \item \textbf{Confronto com a referência aérea, com Guilherme~(2024) e autonomia realista:} contraste com o cenário aéreo RF~2,4~GHz, comparação contrafactual e contextual com o EvoLogics S2C~R~42/65~\cite{guilherme2024}, e projeção de autonomia útil (LiFePO$_4$ 12~V~/~10~Ah, DoD~80\%) comparando CSMA e ALOHA em escala de horas (1~h a 8~h).
+\end{enumerate}
+
+O artigo organiza-se da seguinte forma: a Seção~\ref{sec:relacionados} revisa a literatura e o estudo base; a Seção~\ref{sec:metodologia} detalha a arquitetura de hardware/software, a integração validada do ALOHA, o modelo MRM, a instrumentação energética/MAC e as limitações metodológicas; a Seção~\ref{sec:resultados} analisa os resultados na ordem energia total $\to$ monitoramento detalhado $\to$ confiabilidade/MAC $\to$ $E_{\text{sucesso}}$ $\to$ comparativos e autonomia; e a Seção~\ref{sec:conclusao} apresenta as conclusões.
+
+\section{Trabalhos Relacionados e Estudo Base}
+\label{sec:relacionados}
+
+Fundamentos e desafios das UWSNs foram sistematizados por Akyildiz~\textit{et~al.}~\cite{akyildiz2005} e Felemban~\textit{et~al.}~\cite{felemban2015}, destacando o impacto da assimetria de potência elétrica entre transmissão, recepção e repouso e dos longos tempos de propagação acústica sobre protocolos MAC baseados em contenção (como ALOHA e CSMA). Zia~\textit{et~al.}~\cite{zia2021} classificaram modems acústicos comerciais para águas rasas e profundas. Na piscicultura, Boyd e Tucker~\cite{boyd1998} definiram faixas operacionais de temperatura, pH, turbidez e clorofila-\textit{a} para cultivo de tilápia, enquanto Chen~\textit{et~al.}~\cite{chen2015} aplicaram telemetria compactada em viveiros.
+
+Como referência direta da disciplina IF747, Guilherme~(2024)~\cite{guilherme2024} simulou uma UWSN com seis motes Tmote~Sky no Cooja com Rime~\texttt{collect}, intervalo fixo de 30~s e parâmetros do modem \textbf{EvoLogics S2C~R~42/65}~\cite{evologics_s2c} sob o MRM, reportando PDR de 88\% (12\% de perdas) e consumo médio de $0{,}82 \pm 0{,}51$~W no nó~1 (\textit{Clusterhead}) e $0{,}29$--$0{,}34$~W nos nós~2 a~6. A análise dos códigos-fonte de~\cite{guilherme2024} motivou quatro aprimoramentos centrais adotados neste trabalho:
+\begin{itemize}
+  \item \textbf{Modem dimensionado para tanques rasos:} o EvoLogics S2C~R~42/65 visa alcances de até 1000~m com consumo em TX de 5,5~W (250~m) a 40~W~\cite{evologics_s2c}. Para tanques ($\sim 80$~m), adotou-se o \textbf{LinkQuest SoundLink UWM1000}~\cite{linkquest_uwm1000}, de ultrabaixo consumo em águas rasas (Tabela~\ref{tab:modems});
+  \item \textbf{Seletividade espacial no MRM:} informar \texttt{frequency = 0.05}~MHz diretamente no MRM (que assume $C = 3\times 10^8\text{ m/s}$) gera $\lambda \approx 6000$~m e zera o FSPL dentro do tanque, fazendo todos os sensores alcançarem o \textit{Sink} em 1~salto nos logs originais de~\cite{guilherme2024}. A frequência equivalente $f_{\text{eq}}$ recupera o encaminhamento \textit{multi-hop};
+  \item \textbf{Contabilidade energética exata e sem dupla contagem:} eliminaram-se truncamentos de divisão inteira presentes em~\cite{guilherme2024}, adotando ponto flutuante sobre todos os estados do \texttt{energest} (\textit{TX}, \textit{RX}, \textit{Sleep}, MCU);
+  \item \textbf{Avaliação explícita de protocolos MAC/RDC:} estendeu-se o escopo de CSMA/ContikiMAC para incorporar controles de rádio \textit{Always-On} e implementações auditadas de \textbf{Pure ALOHA}~\cite{dunkels2011}.
+\end{itemize}
+
+\begin{table}[!t]
+\centering
+\caption{Especificações Nominais dos Modems Acústicos Subaquáticos (Datasheets Oficiais)}
+\label{tab:modems}
+\renewcommand{\arraystretch}{1.14}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Especificação} & \textbf{EvoLogics S2C R 42/65~\cite{evologics_s2c}} & \textbf{LinkQuest UWM1000~\cite{linkquest_uwm1000}} \\
+ & \textit{(Estudo Base~\cite{guilherme2024})} & \textit{(Este Trabalho)} \\
+\midrule
+Aplicação-alvo & Águas rasas / longo alcance & Águas rasas / ultrabaixo consumo \\
+Faixa de frequência & $42$--$65$~kHz & $26{,}77$--$44{,}62$~kHz ($f_c = 35{,}7$~kHz) \\
+Alcance operacional & Até $1000$~m & $350$~m (prof. máx. $200$~m) \\
+Taxa de dados (\textit{payload}) & Até $31{,}2$~kbps (bruta) & $7{,}0$~kbps ($17{,}8$~kbps acústica) \\
+Taxa de erro de bit (BER) & $< 10^{-10}$ & $< 10^{-9}$ \\
+Consumo elétrico em TX$^\dagger$ & $5{,}5$~W (250~m) / $18$~W (1~km) & $\mathbf{2{,}0}$~\textbf{W} (omni $210^\circ$) / $1{,}0$~W \\
+Consumo elétrico em RX$^\dagger$ & $0{,}80$~W & $\mathbf{0{,}75}$~\textbf{W} \\
+Repouso / \textit{Listen}$^\dagger$ & $2{,}5$~mW (\textit{Standby}) / $5$--$285$~mW & $\mathbf{8{,}0}$~\textbf{mW} (\textit{Sleep Mode}) \\
+Tensão de alimentação & $24$~VDC & $12$--$24$~VDC ($12$~V nominal) \\
+\bottomrule
+\multicolumn{3}{@{}l@{}}{\scriptsize $^\dagger$Consumo elétrico da fonte (\textit{power consumption}), não potência acústica irradiada.}
+\end{tabular}%
+}
+\end{table}
+
+\section{Metodologia, Arquiteturas MAC/RDC e Abstração MRM}
+\label{sec:metodologia}
+
+\subsection{Plataforma, Dados Sintéticos e Formato do Pacote}
+Adotou-se o mote \textbf{Zolertia~Z1} (MSP430F2617 a 8~MHz, $V_{DD} = 3{,}6$~V, $P_{\text{CPU}} = 1{,}80$~mW ativo e $P_{\text{LPM}} = 2{,}16\;\mu\text{W}$ em LPM3)~\cite{zolertia_z1}, executando Contiki~OS~3.0~\cite{dunkels2004} com roteamento em árvore Rime~\texttt{collect} baseado em ETX. Todos os cinco nós sensores (N1--N5) geram a cada ciclo leituras sintéticas de cinco parâmetros de cultivo de tilápia~\cite{boyd1998} — temperatura ($26$--$30\,^\circ\text{C}$), pH ($6{,}5$--$8{,}5$), turbidez ($20$--$50$~NTU), clorofila-\textit{a} ($10$--$40\;\mu\text{g/L}$) e fDOM como \textit{proxy} de CDOM ($10$--$30$~ppb em QSU) — acondicionadas em uma estrutura compacta \texttt{water\_packet\_t} de \textbf{24~bytes} (192~bits), com \textit{jitter} aleatório uniforme de até $0{,}5$~s para desacoplar transmissões simultâneas.
+
+\subsection{Abstração Parametrizada do Enlace no Cooja MRM}
+O modelo MRM (\texttt{org.contikios.mrm.MRM}) do Cooja~\cite{osterlind2006} calcula a perda em espaço livre (FSPL) e a interferência de raios refletidos com a velocidade da luz $C = 299\,792\,458\text{ m/s}$. Para preservar o comprimento de onda físico correspondente à frequência central do LinkQuest UWM1000 ($f_c = 35{,}70$~kHz em $c_{\text{água}} = 1500\text{ m/s}$, logo $\lambda_{\text{água}} = 4{,}20$~cm), adota-se a frequência equivalente:
+\begin{equation}
+  f_{\text{eq}} = \frac{C}{c_{\text{água}}}\cdot f_c = \frac{2{,}9979\times 10^8}{1500}\cdot 35{,}70\text{ kHz} \approx 7135{,}0\text{ MHz}.
+  \label{eq:feq}
+\end{equation}
+
+Conforme ilustra a Fig.~\ref{fig:topologia}, os seis motes são distribuídos em um tanque delimitado por quatro paredes refletoras no \texttt{ObstacleWorld} ($90\text{ m} \times 70\text{ m}$, atenuação de reflexão $-6{,}0$~dB), com \texttt{system\_gain\_mean} $= -10{,}5$~dB, \texttt{bg\_noise\_mean} $= -96{,}8$~dBm, \texttt{snr\_threshold} $= 7{,}0$~dB e \texttt{rx\_sensitivity} $= -98{,}0$~dBm. Essa abstração induz de maneira consistente uma topologia \textit{multi-hop} de dois ramos: Ramo Norte ($\text{N1} \to \text{N3} \to \text{N5} \to \text{Sink}$, até 3~saltos) e Ramo Sul ($\text{N2} \to \text{N4} \to \text{Sink}$, até 2~saltos), com distância média de $24{,}1$~m por salto. Como referência complementar de canal (\textbf{Superfície RF~2,4~GHz}), mantém-se a mesma geometria em espaço livre a $2400$~MHz sem obstáculos, em que todos os sensores alcançam o \textit{Sink} em 1~salto direto.
+
+\begin{figure}[!t]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  sensor/.style={circle, draw=blue!70!black, fill=blue!12, minimum size=0.80cm, font=\scriptsize\bfseries, inner sep=0pt, line width=0.8pt},
+  sink/.style={rectangle, draw=orange!80!black, fill=orange!25, minimum size=0.86cm, font=\scriptsize\bfseries, align=center, rounded corners=3pt, inner sep=2pt, line width=0.9pt},
+  link/.style={-{Stealth[length=2.2mm]}, thick, blue!75!black},
+  refl/.style={dotted, -{Stealth[length=1.8mm]}, gray!75!black, line width=0.7pt}
+]
+\draw[line width=2.2pt, draw=gray!65!black, fill=cyan!6, rounded corners=2pt] (-4.4,-2.55) rectangle (4.4,2.55);
+\node[font=\scriptsize\bfseries, fill=white, inner sep=1.5pt] at (0,2.57) {Paredes Refletoras — MRM ($90\text{ m}\times 70\text{ m}$, $-6\text{ dB}$)};
+\draw[dashed, cyan!60!black, line width=0.6pt] (0,0) ellipse (4.1cm and 2.2cm);
+\node[sink] (sink) at (3.4,0) {Sink\\(ID 1)};
+\node[sensor] (n1) at (-3.2,1.20) {N1};
+\node[sensor] (n2) at (-0.9,-1.20) {N2};
+\node[sensor] (n3) at (-0.9,1.20) {N3};
+\node[sensor] (n4) at (1.4,-1.20) {N4};
+\node[sensor] (n5) at (1.4,0.92) {N5};
+\draw[link] (n1) -- node[above, font=\tiny, yshift=-1pt] {23,0 m} (n3);
+\draw[link] (n3) -- node[above, font=\tiny, yshift=-1pt] {23,4 m} (n5);
+\draw[link] (n5) -- node[above right, font=\tiny, xshift=-4pt, yshift=-2pt] {24,4 m} (sink);
+\draw[link] (n2) -- node[below, font=\tiny, yshift=1pt] {23,0 m} (n4);
+\draw[link] (n4) -- node[below right, font=\tiny, xshift=-4pt, yshift=2pt] {26,9 m} (sink);
+\draw[refl] (n3.north) -- (0.25,2.46) -- (n5.north);
+\node[font=\tiny\itshape, gray!70!black] at (0.25,2.10) {raio refletido};
+\node[font=\tiny, align=center, below=0.05cm of n1] {ID 2 (3 saltos)\\Folha};
+\node[font=\tiny, align=center, below=0.05cm of n2] {ID 3 (2 saltos)\\Folha};
+\node[font=\tiny, align=center, below=0.05cm of n3] {ID 4 (2 saltos)\\Relay de N1};
+\node[font=\tiny, align=center, below=0.05cm of n4] {ID 5 (1 salto)\\Relay Sul};
+\node[font=\tiny, align=center, above=0.05cm of n5] {ID 6 (1 salto)\\Relay Norte};
+\end{tikzpicture}%
+}
+\caption{Topologia \textit{multi-hop} emergente no tanque MRM com quatro paredes refletoras. Todos os cinco sensores (N1--N5) originam o pacote de 24~bytes; N3, N4 e N5 atuam também como encaminhadores (\textit{relays}).}
+\label{fig:topologia}
+\end{figure}
+
+\subsection{Integração Auditada do Pure ALOHA e Matriz Experimental}
+No Contiki~3.0, a política de retransmissão reside na camada \texttt{NETSTACK\_MAC} (\texttt{csma\_driver} ou \texttt{aloha\_driver}), ao passo que o controle de ciclo de trabalho e a verificação de canal livre (\textit{Clear Channel Assessment} — CCA) residem tanto na camada \texttt{NETSTACK\_RDC} quanto no driver do rádio CC2420 (\texttt{WITH\_SEND\_CCA = 1} por padrão, enviando o comando de hardware \texttt{CC2420\_STXONCCA}). A auditoria do repositório de referência \texttt{contiki-aloha} revelou dois requisitos técnicos críticos, ambos corrigidos e validados antes da bateria experimental:
+\begin{enumerate}
+  \item \textbf{Correção de \texttt{MAC\_TX\_COLLISION} em \texttt{aloha.c}:} ambos os drivers RDC do repositório (\texttt{contikimac\_\-aloha\_\-driver\_\-rdc} e \texttt{contikimac\_\-aloha\_\-driver\_\-radio\_\-always\_\-on}) ainda podem retornar \texttt{MAC\_TX\_COLLISION} em \texttt{broadcast\_rate\_drop()} e recepção de rajada (\texttt{we\_are\_receiving\_burst}), mas o ramo correspondente em \texttt{aloha.c} encontrava-se comentado (vazio), causando potencial travamento permanente da fila do vizinho. O ramo foi corrigido para redirecionar colisões locais à política de retransmissão aleatória uniforme do ALOHA até o limite de tentativas;
+  \item \textbf{Desabilitação explícita do CCA de hardware no CC2420:} na inicialização de ambos os drivers RDC do ALOHA, desativou-se o sinalizador \texttt{RADIO\_TX\_MODE\_SEND\_ON\_CCA} via API padrão \texttt{NETSTACK\_RADIO.set\_value()}, comutando o transmissor de \texttt{STXONCCA} para \texttt{STXON} (transmissão imediata sem escuta prévia, verificada em tempo de execução pelo banner \texttt{hw\_cca=0} em cada log).
+\end{enumerate}
+
+Para evitar confundimento entre \textbf{perfil energético do hardware}, \textbf{detecção de portadora (CCA)} e \textbf{ciclo de trabalho do rádio (RDC)}, estruturou-se a matriz controlada da Tabela~\ref{tab:matriz}, compilada com diretórios de objetos isolados (\texttt{override OBJECTDIR = obj\_z1\_\$(MAC\_MODE)}) e símbolos linkados verificados via \texttt{msp430-nm}. Assim:
+\begin{itemize}
+  \item \textbf{A~$\times$~B} isola exclusivamente a substituição do perfil elétrico nativo do Z1/CC2420 pelo perfil do LinkQuest UWM1000 sob o mesmo canal MRM \textit{multi-hop} e pilha CSMA/ContikiMAC;
+  \item \textbf{B~$\times$~C1} confronta arquiteturas completas com \textit{duty cycling} (ContikiMAC 8~Hz com \textit{strobing} vs. ALOHA-RDC com janela ativa de 10\% sem \textit{strobing});
+  \item \textbf{B\_ON~$\times$~C2} isola puramente o mecanismo de acesso (CSMA + CCA + \textit{backoff} exponencial vs. Pure ALOHA sem CCA + \textit{backoff} uniforme) mantendo ambos os rádios em modo \textit{Always-On} (\texttt{RX}~$\approx 99{,}5$\%) e idêntico enquadramento \texttt{contikimac\_framer} (43~bytes mínimos).
+\end{itemize}
+
+\begin{table}[!t]
+\centering
+\caption{Matriz Experimental Controlada ($n = 5$ Sementes, 145 Execuções Cooja MRM)}
+\label{tab:matriz}
+\renewcommand{\arraystretch}{1.14}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}clcccc@{}}
+\toprule
+\textbf{Cód.} & \textbf{Configuração} & \textbf{Canal MRM} & \textbf{Perfil Energético} & \textbf{MAC / RDC} & \textbf{CCA} \\
+\midrule
+\textbf{A}    & Ref. Nativa Z1  & Subaq. (Multi-Hop) & Z1/CC2420 (62,6/67,7~mW) & CSMA / ContikiMAC 8~Hz & Sim \\
+\textbf{B}    & UWM1000 + CSMA  & Subaq. (Multi-Hop) & UWM1000 (2,0/0,75~W)     & CSMA / ContikiMAC 8~Hz & Sim \\
+\textbf{B\_ON}& Controle CSMA-On& Subaq. (Multi-Hop) & UWM1000 (2,0/0,75~W)     & CSMA / NullRDC AutoACK & Sim \\
+\textbf{C1}   & ALOHA-RDC 10\%  & Subaq. (Multi-Hop) & UWM1000 (2,0/0,75~W)     & Pure ALOHA / AlohaRDC  & Não \\
+\textbf{C2}   & ALOHA Always-On & Subaq. (Multi-Hop) & UWM1000 (2,0/0,75~W)     & Pure ALOHA / Always-On & Não \\
+\textbf{REF}  & Superfície RF   & Aéreo 2,4~GHz (1~s)& Z1/CC2420 (62,6/67,7~mW) & CSMA / ContikiMAC 8~Hz & Sim \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Modelo Energético, Instrumentação MAC, Justiça e Escala 7~kbps}
+Após a janela inicial de estabilização de 25~s, cada nó (sensores N1--N5 e \textit{Sink}) acumula tempos por estado via \texttt{energest} sem dupla contagem, com $\Delta t_{\text{sleep}} = \max(0,\, \Delta t_{\text{CPU}} + \Delta t_{\text{LPM}} - \Delta t_{\text{TX}} - \Delta t_{\text{RX}})$ e energia incremental:
+\begin{equation}
+  \begin{aligned}
+    \Delta E &= P_{\text{TX}}\Delta t_{\text{TX}} + P_{\text{RX}}\Delta t_{\text{RX}} + P_{\text{Sleep}}\Delta t_{\text{sleep}} \\
+             &\quad + P_{\text{CPU}}\Delta t_{\text{CPU}} + P_{\text{LPM}}\Delta t_{\text{LPM}}.
+  \end{aligned}
+  \label{eq:energia}
+\end{equation}
+Verificou-se no driver \texttt{cc2420.c} que, nas arquiteturas \textit{Always-On} (\textbf{B\_ON} e \textbf{C2}), \texttt{ENERGEST\_TYPE\_LISTEN} permanece ativo continuamente fora das transmissões, garantindo que toda escuta ociosa seja contabilizada em $E_{\text{RX}}$ (a $0{,}75$~W no UWM1000) e nunca atribuída erroneamente a \textit{Sleep}.
+
+Como o módulo \texttt{RIMESTATS} nativo do Contiki não incrementa contadores de retransmissão dentro de \texttt{csma.c} nem de \texttt{aloha.c}, implementou-se um conjunto leve e simétrico de contadores L2 (\texttt{mac-stats.c/.h}) em ambos os drivers MAC — registrando requisições (\texttt{req}), tentativas L2 (\texttt{att}), sucessos (\texttt{ok}), falhas sem ACK (\texttt{noack}), colisões (\texttt{col}), retransmissões (\texttt{rex}) e descartes (\texttt{drop}) — zerados em $t = 25$~s. Monitorou-se ainda a estabilidade da árvore de roteamento pela contagem de trocas de nó-pai (\texttt{\#L}) e a equidade espacial entre os cinco sensores pelo \textbf{Índice de Justiça de Jain} aplicado à PDR individual:
+\begin{equation}
+  J_{\text{PDR}} = \frac{\left(\sum_{i=2}^{6} \text{PDR}_i\right)^2}{5 \sum_{i=2}^{6} \text{PDR}_i^2} \in [0{,}2;\, 1{,}0].
+  \label{eq:jain}
+\end{equation}
+
+Nos cenários modelados com o UWM1000, soma-se analiticamente à latência fim-a-fim o atraso acústico por salto:
+\begin{equation}
+  \Delta t_{\text{acústico}} = \underbrace{\frac{192\text{ bits}}{7000\text{ bps}}}_{27{,}43\text{ ms (serial.)}} + \underbrace{\frac{24{,}1\text{ m}}{1500\text{ m/s}}}_{16{,}07\text{ ms (propag.)}} = 43{,}50\text{ ms/salto}.
+  \label{eq:atraso}
+\end{equation}
+Adicionalmente, como o transceptor emulado CC2420 transmite a 250~kbps ($T_{\text{frame}} = 1{,}38$~ms para 43~bytes; $0{,}768$~ms para 24~bytes de \textit{payload}), a janela de vulnerabilidade de colisão em Pure ALOHA ($2T$) no simulador é cerca de \textbf{35,7$\times$ menor} que na taxa real de 7~kbps do UWM1000 ($27{,}43$~ms de \textit{payload}). Sem alterar o emulador MSPsim (preservando a fidelidade dos temporizadores do Contiki), incorpora-se um \textbf{modelo analítico complementar de vulnerabilidade Pure ALOHA} ($P_{\text{col}} = 1 - e^{-2G}$, com $G = \lambda_{\text{link}}\, T_{\text{ef}}$ e $\lambda_{\text{link}} = \frac{5}{\Delta t}\bar{h}$) que quantifica explicitamente esse fator de escalamento.
+
+A energia total da rede é apresentada em primeiro plano ($E_{\text{5sens}}$, $E_{\text{Sink}}$ e $E_{\text{6nós}}$ em Joules, além da decomposição absoluta $E_{\text{TX}} + E_{\text{RX}} + E_{\text{Sleep}} + E_{\text{MCU}}$), conectando-se então às três definições complementares de energia média por pacote entregue com sucesso ($E_{\text{sucesso}}$):
+\begin{align}
+  E_{\text{suc,tot}}   &= \frac{\sum_{i=2}^{6} E_i}{N_{\text{RX}}}, \\
+  E_{\text{suc,din}}   &= \frac{\sum_{i=2}^{6} (E_{\text{TX},i}+E_{\text{RX},i})}{N_{\text{RX}}}, \\
+  E_{\text{suc,salto}} &= \frac{\sum_{i=2}^{6} (E_{\text{TX},i}+E_{\text{RX},i})}{\sum_{k=1}^{N_{\text{RX}}} h_k}.
+\end{align}
+
+\subsection{Protocolo Multi-Semente e Limitações Metodológicas}
+\label{sec:limitacoes}
+Executaram-se cinco sementes independentes (\texttt{123456} a \texttt{567890}) nos intervalos de estresse de 1~s, 2~s, 4~s, 8~s (janela de 150~s) e 30~s (janela de 360~s) para \textbf{A}, \textbf{B}, \textbf{B\_ON}, \textbf{C1} e \textbf{C2}, mais 1~s--8~s para \textbf{REF}, totalizando \textbf{145 execuções \textit{headless}} validadas integralmente (média $\pm$ desvio-padrão amostral). Mantêm-se explícitas cinco delimitações: (1)~as colisões e retransmissões no Cooja ocorrem sobre temporização física de 250~kbps, constituindo um \textbf{limite inferior (otimista)} para a taxa de colisões do ALOHA em meio acústico real de 7~kbps (compensado analiticamente na Seção~\ref{sec:res_mac}); (2)~$f_{\text{eq}}$ preserva $\lambda$ no MRM sem absorção de Thorp ou gradientes térmicos; (3)~o atraso acústico de $43{,}50$~ms/salto é adicionado \textit{a posteriori}; (4)~as potências derivam diretamente de \textit{datasheets} aplicadas aos tempos do \texttt{energest}; e (5)~a projeção horária avalia o subsistema rádio+MCU com DoD~80\%, antes do consumo de sondas físico-químicas e conversores DC-DC.
+
+\section{Resultados e Análise Comparativa}
+\label{sec:resultados}
+
+\subsection{Energia Total da Rede e Decomposição Absoluta em Joules}
+\label{sec:res_energia}
+Atendendo diretamente à demanda por transparência do orçamento energético global antes de métricas normalizadas, a Tabela~\ref{tab:energia_total} e a Fig.~\ref{fig:energia_total} apresentam a \textbf{energia total efetivamente consumida} (5 sensores, \textit{Sink} e rede completa de 6 nós, em Joules) e sua decomposição absoluta por estado de operação.
+
+\begin{table*}[!t]
+\centering
+\caption{Energia Total Gasta na Rede (5 Sensores, Sink e Total 6 Nós), Potência Média e Ciclo de Trabalho (Média $\pm$ DP, $n = 5$ Sementes)}
+\label{tab:energia_total}
+\renewcommand{\arraystretch}{1.13}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+\textbf{Configuração} & \textbf{Int.} & \textbf{E. 5 Sens.} & \textbf{E. Sink} & \textbf{E. Total 6 Nós} & \textbf{Pot. 6 Nós} & \textbf{$E_{\text{TX}}$ / $E_{\text{RX}}$ / $E_{\text{Sleep}}$} & \textbf{Duty TX/RX/Slp} & \textbf{Razão E.} \\
+ & (s) & (J) & (J) & \textbf{(J)} & (W) & (J nos 5 sensores) & (\% nos 5 sens.) & vs. \textbf{A} \\
+\midrule
+\multirow{3}{*}{\textbf{A}: Z1/CC2420 + CSMA}
+  & 1~s  & $4{,}06 \pm 0{,}15$ & $2{,}28 \pm 0{,}26$ & $\mathbf{6{,}35 \pm 0{,}32}$ & 0,052 & 2,07 / 1,86 / 0,00 & 5,36 / 4,45 / 90,18 & 1,0$\times$ \\
+  & 8~s  & $1{,}82 \pm 0{,}05$ & $0{,}76 \pm 0{,}10$ & $\mathbf{2{,}58 \pm 0{,}14}$ & 0,021 & 0,88 / 0,89 / 0,00 & 2,34 / 2,18 / 95,48 & 1,0$\times$ \\
+  & 30~s & $1{,}87 \pm 0{,}12$ & $0{,}69 \pm 0{,}09$ & $\mathbf{2{,}55 \pm 0{,}20}$ & 0,008 & 0,70 / 1,12 / 0,00 & 0,68 / 1,00 / 98,32 & 1,0$\times$ \\
+\midrule
+\multirow{5}{*}{\textbf{B}: UWM1000 + CSMA (8~Hz)}
+  & 1~s  & $89{,}66 \pm 3{,}90$ & $52{,}24 \pm 8{,}38$ & $\mathbf{141{,}89 \pm 9{,}34}$ & 1,159 & 64,76 / 20,31 / 4,45 & 5,26 / 4,40 / 90,34 & 22,3$\times$ \\
+  & 2~s  & $87{,}70 \pm 4{,}50$ & $47{,}01 \pm 5{,}61$ & $\mathbf{134{,}72 \pm 6{,}26}$ & 1,103 & 63,34 / 19,77 / 4,46 & 5,17 / 4,33 / 90,50 & 22,1$\times$ \\
+  & 4~s  & $75{,}99 \pm 8{,}70$ & $34{,}19 \pm 3{,}20$ & $\mathbf{110{,}18 \pm 11{,}58}$ & 0,913 & 54,43 / 17,05 / 4,42 & 4,52 / 3,78 / 91,70 & 22,4$\times$ \\
+  & 8~s  & $41{,}97 \pm 2{,}32$ & $18{,}91 \pm 3{,}21$ & $\mathbf{60{,}88 \pm 5{,}03}$  & 0,505 & 27,59 / 9,73 / 4,60  & 2,29 / 2,16 / 95,55 & \textbf{23,6$\times$} \\
+  & 30~s & $49{,}12 \pm 2{,}87$ & $16{,}80 \pm 2{,}52$ & $\mathbf{65{,}91 \pm 4{,}59}$  & 0,199 & 23,48 / 12,61 / 12,98 & 0,71 / 1,02 / 98,27 & \textbf{25,8$\times$} \\
+\midrule
+\multirow{3}{*}{\textbf{B\_ON}: UWM1000 + CSMA-On}
+  & 1~s  & $463{,}99 \pm 0{,}89$ & $91{,}47 \pm 0{,}10$ & $\mathbf{555{,}46 \pm 0{,}94}$ & 4,529 & 3,98 / 459,96 / 0,00 & 0,32 / 99,67 / 0,00 & 87,5$\times$ \\
+  & 8~s  & $451{,}38 \pm 0{,}27$ & $90{,}53 \pm 0{,}02$ & $\mathbf{541{,}90 \pm 0{,}25}$ & 4,505 & 0,76 / 450,61 / 0,00 & 0,06 / 99,94 / 0,00 & 210,0$\times$ \\
+  & 30~s & $1238{,}89 \pm 0{,}35$ & $248{,}65 \pm 0{,}03$ & $\mathbf{1487{,}55 \pm 0{,}35}$ & 4,502 & 0,59 / 1238,29 / 0,00 & 0,02 / 99,98 / 0,00 & 583,4$\times$ \\
+\midrule
+\multirow{3}{*}{\textbf{C1}: UWM1000 + ALOHA-RDC 10\%}
+  & 1~s  & $58{,}39 \pm 1{,}88$ & $10{,}32 \pm 0{,}08$ & $\mathbf{68{,}71 \pm 1{,}84}$  & 0,560 & 8,66 / 45,27 / 4,41  & 0,70 / 9,81 / 89,49 & 10,8$\times$ \\
+  & 8~s  & $56{,}89 \pm 1{,}29$ & $10{,}34 \pm 0{,}05$ & $\mathbf{67{,}24 \pm 1{,}26}$  & 0,559 & 8,45 / 44,11 / 4,31  & 0,70 / 9,78 / 89,52 & 26,1$\times$ \\
+  & 30~s & $151{,}34 \pm 1{,}75$ & $28{,}15 \pm 0{,}06$ & $\mathbf{179{,}49 \pm 1{,}77}$ & 0,543 & 17,54 / 121,93 / 11,84 & 0,53 / 9,85 / 89,62 & 70,4$\times$ \\
+\midrule
+\multirow{3}{*}{\textbf{C2}: UWM1000 + ALOHA Always-On}
+  & 1~s  & $466{,}61 \pm 0{,}98$ & $91{,}72 \pm 0{,}06$ & $\mathbf{558{,}33 \pm 0{,}99}$ & 4,554 & 8,47 / 458,08 / 0,00 & 0,69 / 99,31 / 0,00 & 87,9$\times$ \\
+  & 8~s  & $452{,}78 \pm 0{,}22$ & $90{,}77 \pm 0{,}03$ & $\mathbf{543{,}55 \pm 0{,}20}$ & 4,520 & 3,23 / 449,54 / 0,00 & 0,27 / 99,73 / 0,00 & \textbf{210,7$\times$} \\
+  & 30~s & $1241{,}08 \pm 0{,}35$ & $249{,}03 \pm 0{,}05$ & $\mathbf{1490{,}11 \pm 0{,}34}$ & 4,509 & 4,06 / 1237,01 / 0,00 & 0,12 / 99,88 / 0,00 & \textbf{584,4$\times$} \\
+\bottomrule
+\multicolumn{9}{@{}l@{}}{\scriptsize Janelas ativas medidas: $\approx 120$--$123$~s para 1~s--8~s (simulação de 150~s após 25~s de convergência) e $\approx 330$~s para 30~s (simulação de 360~s).}
+\end{tabular}%
+}
+\end{table*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.92\linewidth]{01_energia_total_comparativo_arquiteturas.pdf}
+\caption{Análise de energia total da rede ($n = 5$ sementes): (a)~energia total gasta pelos 6 nós (5 sensores + \textit{Sink}) em escala logarítmica para as cinco configurações \textbf{A}, \textbf{B}, \textbf{B\_ON}, \textbf{C1} e \textbf{C2}; (b)~decomposição absoluta em Joules do custo energético de comunicação e operação dos 5 sensores em 8~s (\textit{TX}, \textit{RX/Listen}, \textit{Sleep} e MCU).}
+\label{fig:energia_total}
+\end{figure*}
+
+Três conclusões estruturais emergem diretamente da análise da energia total:
+\begin{enumerate}
+  \item \textbf{Impacto isolado da modelagem do hardware acústico (\textbf{A~$\times$~B}):} mantendo inalterados o canal MRM, a topologia \textit{multi-hop} e o CSMA/ContikiMAC, substituir o perfil nativo do CC2420 (\textbf{A}) pelo do LinkQuest UWM1000 (\textbf{B}) eleva a energia total dos 6 nós de $2{,}58$~J para $60{,}88$~J em 8~s (\textbf{23,6$\times$}) e de $2{,}55$~J para $65{,}91$~J em 30~s (\textbf{25,8$\times$}), com $E_{\text{Sleep}}$ saltando de $0{,}00$~J para $4{,}60$~J (8~s) e $12{,}98$~J (30~s). Ignorar a modelagem elétrica do modem subaquático subestima o consumo real em mais de uma ordem de grandeza;
+  \item \textbf{Explosão energética no modo \textit{Always-On} (\textbf{B~$\times$~C2} e \textbf{B\_ON}):} quando o rádio permanece continuamente em escuta ($P_{\text{RX}} = 0{,}75$~W por nó), a potência total dos 6 nós fixa-se em $\approx 4{,}51$--$4{,}55$~W independentemente do intervalo de envio. Assim, \textbf{C2} (ALOHA \textit{Always-On}) e \textbf{B\_ON} (CSMA \textit{Always-On}) drenam \textbf{543,55~J em 8~s ($8{,}9\times$~\textbf{B})} e \textbf{1490,11~J em 30~s ($22{,}6\times$~\textbf{B})}, com mais de 99,3\% da energia total consumida apenas em escuta contínua ($449{,}5$~J em 8~s e $1237{,}0$~J em 30~s na Fig.~\ref{fig:energia_total}(b));
+  \item \textbf{Ineficiência dupla do ALOHA-RDC~10\% (\textbf{B~$\times$~C1}):} ao reduzir o ciclo de escuta para $\approx 9{,}8$\% sem usar \textit{strobing}, \textbf{C1} ainda gasta \textbf{mais energia total que \textbf{B}} nos regimes operacionais de 8~s ($67{,}24$~J vs. $60{,}88$~J; nos sensores, $56{,}89$~J vs. $41{,}97$~J, $+35{,}5$\%) e 30~s ($179{,}49$~J vs. $65{,}91$~J, \textbf{2,72$\times$ mais energia}), porque o ContikiMAC~8~Hz mantém a escuta em apenas $1{,}0\%$--$2{,}2\%$ do tempo.
+\end{enumerate}
+
+\subsection{Monitoramento Detalhado: Evolução Temporal e Perfil por Nó}
+\label{sec:res_monit}
+A Fig.~\ref{fig:monit_detalhado} aprofunda o monitoramento energético no tempo e no espaço da rede em 8~s. No painel~(a), a série temporal $E(t)$ da soma dos 6 nós exibe a inclinação constante de $4{,}52$~W em \textbf{C2} (rampa de $543$~J em 120~s), quase uma ordem de grandeza acima de \textbf{B} ($0{,}51$~W) e \textbf{C1} ($0{,}56$~W), enquanto a referência nativa \textbf{A} permanece rente ao eixo ($0{,}02$~W). No painel~(b), o perfil espacial por nó expõe dois padrões opostos:
+\begin{itemize}
+  \item Em \textbf{B} (UWM1000 + CSMA/ContikiMAC), manifesta-se claramente o \textbf{efeito funil} (\textit{funneling effect}): os encaminhadores de 1~salto \textbf{N4} ($11{,}67$~J) e \textbf{N5} ($11{,}17$~J) consomem até \textbf{2,78$\times$} mais energia total que o nó folha \textbf{N1} ($4{,}20$~J, $J_{\text{Energia}} = 0{,}867$), concentrando o desgaste junto ao \textit{Sink} ($18{,}91$~J);
+  \item Em \textbf{C2} (ALOHA \textit{Always-On}) e \textbf{B\_ON}, o efeito funil fica mascarado pelo piso extremo de escuta contínua ($J_{\text{Energia}} = 1{,}000$): \textbf{todos os seis nós} consomem uniformemente $\approx 90{,}1$--$90{,}8$~J em 125~s (e $\approx 248$~J em 330~s), equalizando o gasto por baixo no pior patamar possível.
+\end{itemize}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.92\linewidth]{02_monitoramento_temporal_e_por_no.pdf}
+\caption{Monitoramento energético detalhado em 8~s: (a)~evolução temporal da energia acumulada total $E(t)$ dos 6 nós na janela pós-estabilização; (b)~energia total por nó (\textit{Sink}, N5, N4, N3, N2, N1) em escala logarítmica ($n = 5$), contrastando o efeito funil em \textbf{B} com o patamar plano de $\sim 90{,}6$~J/nó em \textbf{C2}.}
+\label{fig:monit_detalhado}
+\end{figure*}
+
+\subsection{Confiabilidade (PDR), Latência e Justiça Espacial (CSMA vs. ALOHA)}
+\label{sec:res_pdr}
+A Tabela~\ref{tab:pdr_jain} e a Fig.~\ref{fig:pdr_jain} comparam PDR, latência fim-a-fim estimada, Índice de Justiça de Jain ($J_{\text{PDR}}$) e desempenho individual por nó entre todas as arquiteturas.
+
+\begin{table*}[!t]
+\centering
+\caption{Confiabilidade (PDR), Justiça Espacial ($J_{\text{PDR}}$), Latência Estimada, Saltos Médios e $E_{\text{sucesso}}$ (Média $\pm$ DP, $n = 5$)}
+\label{tab:pdr_jain}
+\renewcommand{\arraystretch}{1.12}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+\textbf{Configuração} & \textbf{Int.} & \textbf{PDR (\%)} & \textbf{$J_{\text{PDR}}$} & \textbf{Latência Est. (ms)} & \textbf{Saltos Méd.} & \textbf{$E_{\text{suc,tot}}$ (mJ/pkt)} & \textbf{$E_{\text{suc,salto}}$ (mJ/salto)} \\
+\midrule
+\textbf{A}: Z1/CC2420 + CSMA & 1~s / 8~s / 30~s & 39,96 / 98,75 / 99,67 & 0,537 / 1,000 / 1,000 & 6527 / 1443 / 1258 & 1,18 / 1,80 / 1,80 & 16,5 / 23,0 / 31,2 & 13,5 / 12,5 / 16,9 \\
+\midrule
+\multirow{5}{*}{\textbf{B}: UWM1000 + CSMA}
+  & 1~s  & $40{,}98 \pm 2{,}41$ & 0,525 & $6030 \pm 296$ & 1,17 & $356{,}2 \pm 22{,}3$ & $290{,}3 \pm 20{,}0$ \\
+  & 2~s  & $63{,}82 \pm 2{,}62$ & 0,781 & $7430 \pm 633$ & 1,42 & $444{,}5 \pm 30{,}5$ & $297{,}2 \pm 22{,}7$ \\
+  & 4~s  & $92{,}90 \pm 4{,}52$ & 0,982 & $4284 \pm 680$ & 1,73 & $526{,}7 \pm 42{,}7$ & $286{,}7 \pm 20{,}7$ \\
+  & \textbf{8~s}  & $\mathbf{99{,}50 \pm 1{,}12}$ & \textbf{1,000} & $\mathbf{1419 \pm 187}$ & 1,80 & $527{,}4 \pm 30{,}9$ & $\mathbf{260{,}7 \pm 15{,}6}$ \\
+  & 30~s & $98{,}67 \pm 1{,}39$ & 0,999 & $1517 \pm 393$ & 1,79 & $830{,}2 \pm 57{,}6$ & $340{,}1 \pm 31{,}1$ \\
+\midrule
+\multirow{3}{*}{\textbf{B\_ON}: CSMA Always-On}
+  & 1~s  & $71{,}46 \pm 10{,}11$ & 0,859 & $2643 \pm 788$ & 1,56 & $1064{,}7$ & $694{,}6$ \\
+  & 4~s  & $\mathbf{100{,}00 \pm 0{,}00}$ & \textbf{1,000} & $\mathbf{218 \pm 28}$ & 1,80 & $2915{,}2$ & $1619{,}5$ \\
+  & 8~s / 30~s & 100,00 / 100,00 & 1,000 / 1,000 & 309 / 261 & 1,80 / 1,80 & 5642,2 / 20648,2 & 3134,5 / 11471,2 \\
+\midrule
+\multirow{3}{*}{\textbf{C1}: ALOHA-RDC 10\%}
+  & 1~s  & $1{,}39 \pm 0{,}54$ & 0,370 & $56431 \pm 9710$ & 1,00 & $8731{,}3$ & $8071{,}7$ \\
+  & 8~s  & $\mathbf{12{,}00 \pm 1{,}90}$ & \textbf{0,466} & $41960 \pm 4014$ & 1,10 & $6073{,}5$ & $5194{,}0$ \\
+  & 30~s & $39{,}67 \pm 10{,}37$ & 0,752 & $33911 \pm 6307$ & 1,42 & $6850{,}1$ & $4525{,}9$ \\
+\midrule
+\multirow{4}{*}{\textbf{C2}: ALOHA Always-On}
+  & 1~s  & $76{,}50 \pm 4{,}07$ & 0,848 & $2302 \pm 805$ & 1,73 & $988{,}0$ & $573{,}2$ \\
+  & 4~s  & $97{,}29 \pm 3{,}88$ & 0,991 & $1176 \pm 855$ & 1,80 & $3014{,}6$ & $1679{,}0$ \\
+  & 8~s  & $100{,}00 \pm 0{,}00$ & 1,000 & $614 \pm 542$ & 1,80 & $5659{,}7$ & $3144{,}2$ \\
+  & 30~s & $100{,}00 \pm 0{,}00$ & 1,000 & $428 \pm 356$ & 1,80 & $20684{,}7$ & $11470{,}3$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.84\linewidth]{03_pdr_latencia_jain_csma_vs_aloha.pdf}
+\caption{Desempenho de rede e equidade espacial sob o perfil UWM1000 ($n = 5$): (a)~PDR global; (b)~latência média estimada (log); (c)~Índice de Justiça de Jain $J_{\text{PDR}}$ dos 5 sensores; (d)~PDR individual por nó sob carga extrema (1~s).}
+\label{fig:pdr_jain}
+\end{figure*}
+
+Os dados revelam quatro mecanismos bem delimitados:
+\begin{enumerate}
+  \item \textbf{Colapso do ALOHA-RDC~10\% (\textbf{C1}) por surdez do receptor:} sem \textit{strobing} unicast, cada tentativa de $\sim 1{,}4$~ms tem probabilidade de apenas $\sim 9{,}8$\% de encontrar o vizinho acordado. Em 8~s, N5 e N4 (1~salto) entregam apenas $28{,}8$\% e $25{,}0$\%, enquanto os nós \textit{multi-hop} colapsam (\textbf{N3:} $3{,}8$\%; \textbf{N2:} $2{,}5$\%; \textbf{N1:} \textbf{0,0\%}), derrubando $J_{\text{PDR}}$ para $0{,}466$ e elevando a latência para $41{,}96$~s por retenção em fila no Rime~\texttt{collect};
+  \item \textbf{Efeito isolado do CCA sob rádio \textit{Always-On} (\textbf{B\_ON~$\times$~C2}):} em 4~s, a presença do CCA e do \textit{backoff} exponencial permite que \textbf{B\_ON} atinja $100{,}00 \pm 0{,}00$\% de PDR com $217{,}8 \pm 28{,}0$~ms, enquanto \textbf{C2} cai para $97{,}29 \pm 3{,}88$\% com latência \textbf{5,4$\times$ maior} ($1176 \pm 855$~ms). Em 8~s e 30~s, \textbf{C2} mantém latência $1{,}6\times$--$2{,}0\times$ superior e dispersão muito maior. Em 1~s, embora a PDR agregada de \textbf{C2} ($76{,}5$\%) supere \textbf{B\_ON} ($71{,}5$\%) porque o \textit{backoff} uniforme do \texttt{aloha.c} ($7{,}8$--$156$~ms) espalha retransmissões pós-\texttt{NoACK} melhor que o \texttt{CSMA\_MIN\_BE=0} sobre \texttt{nullrdc} (retransmissão imediata sem espera em \texttt{NoACK}), a Fig.~\ref{fig:pdr_jain}(d) mostra que \textbf{C2} penaliza severamente o nó \textbf{N2} ($13{,}5$\% de PDR, $J_{\text{PDR}} = 0{,}848$);
+  \item \textbf{Trade-off do \textit{strobing} em \textbf{B} (CSMA/ContikiMAC~8~Hz):} em 1~s e 2~s, o \textit{strobing} de até 125~ms por salto satura os \textit{relays} (PDR de $40{,}98$\% e $63{,}82$\%, $J_{\text{PDR}} = 0{,}525$ em 1~s). A partir de \textbf{8~s}, porém, \textbf{B} atinge \textbf{99,50 $\pm$ 1,12\% de PDR}, justiça plena ($J_{\text{PDR}} = 1{,}000$), latência estável ($1419 \pm 187$~ms) e consumo total \textbf{8,9$\times$ menor} que \textbf{B\_ON}/\textbf{C2};
+  \item \textbf{Equivalência de rede em \textbf{A~$\times$~B}:} \textbf{A} e \textbf{B} exibem curvas de PDR e $J_{\text{PDR}}$ estatisticamente coincidentes em todos os intervalos (diferença apenas de $+43{,}5$~ms/salto do atraso acústico analítico em \textbf{B}), validando o isolamento limpo do perfil energético do hardware.
+\end{enumerate}
+
+\subsection{Diagnóstico Simétrico de Camada MAC e Escala Acústica 7~kbps}
+\label{sec:res_mac}
+A Tabela~\ref{tab:mac_stats} e a Fig.~\ref{fig:mac_7kbps} fornecem a evidência causal na camada L2 e quantificam o efeito da taxa física acústica sobre o Pure ALOHA.
+
+\begin{table}[!t]
+\centering
+\caption{Diagnóstico Simétrico de Camada MAC (5 Sensores, Média $n = 5$)}
+\label{tab:mac_stats}
+\renewcommand{\arraystretch}{1.12}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+\textbf{Config. (Int.)} & \textbf{Tent. L2} & \textbf{OK} & \textbf{NoACK} & \textbf{Col.} & \textbf{Quedas} & \textbf{L2/RX} & \textbf{\#L} \\
+\midrule
+\textbf{B} (1~s / 8~s)    & 911 / 392  & 433 / 211  & 145 / 52  & 333 / 129 & 49 / 16  & 3,61 / 4,93  & 0,0 / 0,4 \\
+\textbf{B\_ON} (1~s / 8~s)& 1351 / 257 & 1008 / 208 & 207 / 29  & 136 / 20  & 67 / 7   & 3,03 / 3,21  & 0,2 / 0,4 \\
+\textbf{C1} (1~s / 8~s)   & 510 / 493  & 76 / 77    & 434 / 416 & 0 / 0     & 193 / 182& \textbf{74,7 / 52,5} & \textbf{3,4 / 2,8} \\
+\textbf{C2} (1~s / 8~s)   & 1517 / 258 & 1176 / 215 & 329 / 42  & 12 / 0    & 91 / 13  & 3,20 / 3,22  & \textbf{3,0 / 2,8} \\
+\bottomrule
+\multicolumn{8}{@{}l@{}}{\scriptsize \textbf{L2/RX}: tentativas MAC por pacote entregue ao Sink; \textbf{\#L}: trocas de pai na árvore \texttt{collect}.}
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.92\linewidth]{04_camada_mac_retransmissoes_e_escala_7kbps.pdf}
+\caption{Diagnóstico causal de enlace e vulnerabilidade acústica: (a)~esforço L2 (tentativas MAC por pacote único entregue ao \textit{Sink}, escala log); (b)~modelo analítico de probabilidade de colisão por tentativa em Pure ALOHA ($1 - e^{-2G}$) comparando o rádio emulado CC2420 (250~kbps) com o enlace acústico UWM1000 (7~kbps, sem e com atraso de propagação $\tau_p = 16{,}07$~ms).}
+\label{fig:mac_7kbps}
+\end{figure*}
+
+Dois resultados merecem destaque na Fig.~\ref{fig:mac_7kbps} e na Tabela~\ref{tab:mac_stats}:
+\begin{itemize}
+  \item \textbf{Instabilidade de enlace e roteamento no ALOHA:} em \textbf{C1}, mais de 84\% das tentativas L2 resultam em \texttt{NoACK} (416 de 493 em 8~s), elevando o esforço de enlace para \textbf{52,5 tentativas L2 por pacote entregue} (74,7 em 1~s) e causando até 4,0 trocas de pai (\texttt{\#L}). Mesmo em \textbf{C2} (\textit{Always-On}), a ausência de CCA eleva falhas \texttt{NoACK} ($+59$\% em 1~s; $+65$\% em 4~s), descartes MAC ($+36$\% a $+93$\%) e trocas de rota (\textbf{3,0 vs. 0,2} em 1~s; \textbf{2,8 vs. 0,4} em 8~s) em relação ao controle \textbf{B\_ON}. Além disso, os 12 eventos \texttt{MAC\_TX\_COLLISION} registrados em \textbf{C2} a 1~s comprovam a relevância prática da correção de \textit{deadlock} aplicada em \texttt{aloha.c};
+  \item \textbf{Limite otimista do Cooja a 250~kbps frente aos 7~kbps reais:} na Fig.~\ref{fig:mac_7kbps}(b), a taxa emulada de 250~kbps produz carga oferecida diminuta mesmo em 1~s ($G = 0{,}0124 \Rightarrow P_{\text{col}} = 2{,}45$\%), explicando por que \textbf{C2} não colapsa por colisões puras no simulador. Entretanto, ao escalar a duração de transmissão para os \textbf{7~kbps do UWM1000} ($T = 27{,}43$~ms de \textit{payload}), a probabilidade analítica de colisão por tentativa em Pure ALOHA salta para \textbf{38,9\% em 1~s} ($21{,}9$\% em 2~s) e, incorporando a propagação acústica ($\tau_p = 16{,}07$~ms, janela efetiva $2(T+\tau_p)$), alcança \textbf{54,3\% em 1~s}, \textbf{32,4\% em 2~s}, \textbf{17,8\% em 4~s} e \textbf{9,3\% em 8~s} (caindo para $2{,}6$\% somente em 30~s). Logo, em operação acústica real, Pure ALOHA degradaria drasticamente sob tráfego intenso além de inviabilizar o orçamento energético.
+\end{itemize}
+
+\subsection{Conexão com \texorpdfstring{$E_{\text{sucesso}}$}{E\_sucesso} e Referência de Canal Aéreo}
+A Fig.~\ref{fig:esuc} conecta a energia total discutida na Seção~\ref{sec:res_energia} à eficiência por pacote entregue ($E_{\text{sucesso}} = E_{\text{total}} / N_{\text{RX}}$). Enquanto em \textbf{A} (CC2420) $E_{\text{suc,tot}}$ varia de $16{,}5$ a $31{,}2$~mJ/pkt, em \textbf{B} (UWM1000 + CSMA/ContikiMAC) mantém-se entre $356{,}2$ e $830{,}2$~mJ/pkt, com ponto ótimo normalizado em \textbf{8~s} ($E_{\text{suc,salto}} = \mathbf{260{,}7 \pm 15{,}6}$~\textbf{mJ/salto}, corrigindo o viés de sobrevivência espacial de 1~s em que a média de saltos entregues cai para $1{,}17$). Já em \textbf{C1} (ALOHA-RDC), o denominador $N_{\text{RX}}$ muito baixo eleva $E_{\text{suc,tot}}$ para \textbf{6074--8731~mJ/pkt} ($11{,}5\times$--$24{,}5\times$~\textbf{B}), enquanto em \textbf{C2} e \textbf{B\_ON} o numerador $E_{\text{total}}$ massivo faz $E_{\text{suc,tot}}$ disparar linearmente com o intervalo até \textbf{20,68~J/pkt em 30~s} ($24{,}9\times$~\textbf{B}).
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.92\linewidth]{05_esucesso_e_composicao_uwm1000.pdf}
+\caption{Relação entre energia total e entregas bem-sucedidas ($n = 5$): (a)~$E_{\text{sucesso}}$ total nas cinco arquiteturas (escala log); (b)~as três definições de $E_{\text{sucesso}}$ na arquitetura recomendada \textbf{B} (UWM1000 + CSMA/ContikiMAC~8~Hz).}
+\label{fig:esuc}
+\end{figure*}
+
+A Fig.~\ref{fig:sub_vs_sup} completa a decomposição de fatores confrontando \textbf{B} (Subaquático UWM1000, \textit{multi-hop}), \textbf{A} (Subaquático Z1/CC2420, \textit{multi-hop}) e \textbf{REF} (Superfície RF~2,4~GHz, 1~salto). Em 8~s, passar do canal aéreo de 1~salto (\textbf{REF}: $1{,}30$~J em 6 nós) para a topologia \textit{multi-hop} do tanque ainda com rádio Z1 (\textbf{A}: $2{,}58$~J) dobra o gasto energético ($1{,}98\times$), enquanto modelar o hardware acústico UWM1000 (\textbf{B}: $60{,}88$~J) adiciona o fator dominante de \textbf{23,6$\times$}, totalizando um custo combinado de \textbf{46,8$\times$} nos 6 nós ($51{,}8\times$ nos 5 sensores: $41{,}97$~J vs. $0{,}81$~J).
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.90\linewidth]{06_comparativo_subaquatico_vs_superficie_mrm.pdf}
+\caption{Separação entre efeito de canal/topologia (\textbf{REF~$\times$~A}) e efeito do hardware acústico (\textbf{A~$\times$~B}) sobre $n = 5$ sementes: (a)~PDR; (b)~energia total dos 6 nós em escala logarítmica.}
+\label{fig:sub_vs_sup}
+\end{figure*}
+
+\subsection{Comparativo com Guilherme~(2024) e Autonomia Realista (CSMA vs. ALOHA)}
+A Tabela~\ref{tab:guilherme} e a Fig.~\ref{fig:guilherme} confrontam \textbf{B} (UWM1000 + CSMA) em 30~s com o EvoLogics S2C~R~42/65 do estudo base~\cite{guilherme2024}. Aplicando os parâmetros elétricos do S2C~R~42/65 contrafactualmente sobre os mesmos traços \texttt{energest} das cinco sementes de \textbf{B}, o UWM1000 proporciona redução estimada de \textbf{40,1\% a 55,5\%} frente ao modo \textit{Standby} (2,5~mW) e de \textbf{68,0\% a 84,3\%} frente ao modo \textit{Listen} (145~mW), reduzindo a energia total dos 5 sensores em 30~s de $313$~J (S2C \textit{Listen}) ou $82$~J (S2C \textit{Standby}) para \textbf{49,1~J}. Como discutido na Seção~\ref{sec:relacionados}, a diferença de PDR frente aos 88\% publicados por~\cite{guilherme2024} ($98{,}67 \pm 1{,}39$\% em \textbf{B}) decorre da reestruturação do cenário MRM, da plataforma Z1 e do \textit{jitter}, e não isoladamente do modem.
+
+\begin{table*}[!t]
+\centering
+\caption{Comparativo Nó a Nó em 30 s: LinkQuest UWM1000 (\textbf{B}, $n = 5$) vs. EvoLogics S2C R 42/65 (Contrafactual e Guilherme~\cite{guilherme2024})}
+\label{tab:guilherme}
+\renewcommand{\arraystretch}{1.13}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}clccccc@{}}
+\toprule
+\textbf{Nó} & \textbf{Papel Topológico} & \textbf{Este Trabalho} & \textbf{S2C 250 m} & \textbf{S2C 250 m} & \textbf{Guilherme (2024)~\cite{guilherme2024}} & \textbf{Economia UWM1000} \\
+ & (Este Trabalho) & \textbf{UWM1000 (W)} & \textbf{(Contraf. Standby)} & \textbf{(Contraf. Listen)} & \textbf{Publicado (W)} & \textbf{vs. S2C (Standby / Listen)} \\
+\midrule
+Nó 1 & Sink / \textit{Clusterhead} & $\mathbf{0{,}051 \pm 0{,}008}$ & 0,100~W & 0,238~W & $0{,}82 \pm 0{,}51$ & \textbf{49,2\%} / \textbf{78,7\%} \\
+Nó 2 & N1 (3 saltos — Folha)     & $\mathbf{0{,}019 \pm 0{,}001}$ & 0,025~W & 0,166~W & $0{,}32 \pm 0{,}25$ & \textbf{21,9\%} / \textbf{88,4\%} \\
+Nó 3 & N2 (2 saltos — Folha)     & $\mathbf{0{,}021 \pm 0{,}002}$ & 0,029~W & 0,170~W & $0{,}34 \pm 0{,}27$ & \textbf{27,6\%} / \textbf{87,5\%} \\
+Nó 4 & N3 (2 saltos — Relay)     & $\mathbf{0{,}033 \pm 0{,}003}$ & 0,059~W & 0,198~W & $0{,}30 \pm 0{,}23$ & \textbf{43,1\%} / \textbf{83,2\%} \\
+Nó 5 & N4 (1 salto — Relay Sul)  & $\mathbf{0{,}040 \pm 0{,}004}$ & 0,075~W & 0,214~W & $0{,}29 \pm 0{,}22$ & \textbf{46,5\%} / \textbf{81,3\%} \\
+Nó 6 & N5 (1 salto — Relay Norte)& $\mathbf{0{,}035 \pm 0{,}004}$ & 0,061~W & 0,201~W & $0{,}34 \pm 0{,}25$ & \textbf{43,1\%} / \textbf{82,6\%} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.90\linewidth]{07_comparativo_mateus_evologics_vs_uwm1000.pdf}
+\caption{Comparativo frente a Guilherme~(2024)~\cite{guilherme2024} ($n = 5$): (a)~potência média por nó em 30~s; (b)~energia total contrafactual dos 5 sensores entre 1~s e 30~s sobre os mesmos traços \texttt{energest}.}
+\label{fig:guilherme}
+\end{figure*}
+
+Por fim, a Tabela~\ref{tab:horas} e a Fig.~\ref{fig:horas} traduzem o impacto da energia total em \textbf{autonomia útil} na escala operacional horária da piscicultura (1~h a 8~h), adotando bateria LiFePO$_4$ de 12~V~/~10~Ah com \textbf{profundidade útil de descarga (DoD) de 80\% ($345{,}6$~kJ/nó)} nos cinco sensores submersos (\textit{Sink} com alimentação externa na borda):
+\begin{itemize}
+  \item \textbf{ALOHA \textit{Always-On} (\textbf{C2}) / CSMA \textit{Always-On} (\textbf{B\_ON}):} o consumo diário contínuo de $324{,}7$~kJ/dia na rede ($64{,}9$~kJ/dia/nó) esgota a bateria em apenas \textbf{5,3~dias}, inviabilizando implantações autônomas;
+  \item \textbf{ALOHA-RDC~10\% (\textbf{C1}):} consome $39{,}6$~kJ/dia (autonomia de \textbf{43,6~dias}), porém com a rede \textit{multi-hop} praticamente inoperante (PDR~$< 15$\% em 1~s--8~s);
+  \item \textbf{CSMA + ContikiMAC~24~h (\textbf{B}):} reduz o gasto para $12{,}9$~kJ/dia, atingindo \textbf{134~dias} na média e \textbf{100~dias} no nó limitante \textbf{N4} (efeito funil);
+  \item \textbf{CSMA + \textit{Sleep} Programado (8~mW, janela ativa de 10~s/ciclo):} derruba o consumo diário para \textbf{3,47--3,56~kJ/dia}, elevando a autonomia útil (DoD~80\%) para \textbf{486--498~dias} na média e \textbf{481--497~dias ($15{,}8$--$16{,}3$~meses)} no nó gargalo \textbf{N4} — um ganho superior a \textbf{90$\times$} sobre o ALOHA \textit{Always-On}, com platô assintótico que favorece a amostragem horária (\textbf{1~h}) sob o critério energético.
+\end{itemize}
+
+\begin{table}[!t]
+\centering
+\caption{Autonomia Útil Estimada em Escala de Horas (LiFePO$_4$ 12 V / 10 Ah, DoD 80\% = 345,6 kJ/Nó): CSMA vs. ALOHA}
+\label{tab:horas}
+\renewcommand{\arraystretch}{1.13}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+\textbf{Int.} & \textbf{E/Dia CSMA} & \textbf{CSMA Sleep 8 mW} & \textbf{CSMA RDC 24h} & \textbf{ALOHA-RDC} & \textbf{ALOHA} \\
+ & \textbf{Sleep (kJ)} & \textbf{(Méd. / N4)} & \textbf{(Méd. / N4)} & \textbf{10\%} & \textbf{Always-On} \\
+\midrule
+\textbf{1 h} & 3,56 & \textbf{486 / 481 d} & 134 / 100 d & 43,6 d$^\dagger$ & \textbf{5,3 d} \\
+\textbf{2 h} & 3,51 & \textbf{493 / 490 d} & 134 / 100 d & 43,6 d$^\dagger$ & \textbf{5,3 d} \\
+\textbf{4 h} & 3,48 & \textbf{496 / 495 d} & 134 / 100 d & 43,6 d$^\dagger$ & \textbf{5,3 d} \\
+\textbf{8 h} & 3,47 & \textbf{498 / 497 d} & 134 / 100 d & 43,6 d$^\dagger$ & \textbf{5,3 d} \\
+\bottomrule
+\multicolumn{6}{@{}l@{}}{\scriptsize $^\dagger$PDR $< 15$\% em 1--8~s (colapso \textit{multi-hop}). Limite do subsistema rádio+MCU (exclui sondas/DC-DC).}
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.90\linewidth]{08_escala_horas_e_autonomia_12v.pdf}
+\caption{Projeção operacional em escala de horas (1~h a 8~h, bateria LiFePO$_4$ 12~V~/~10~Ah com DoD~80\% = 345,6~kJ/nó): (a)~energia total diária dos 5 sensores (log); (b)~autonomia útil comparando CSMA (\textit{Sleep} 8~mW médio e nó gargalo N4, e ContikiMAC 24~h) contra ALOHA \textit{Always-On} (5,3~dias).}
+\label{fig:horas}
+\end{figure*}
+
+\section{Conclusão e Trabalhos Futuros}
+\label{sec:conclusao}
+Este trabalho apresentou uma investigação multi-semente abrangente (\textbf{145 simulações}, $n = 5$) de uma UWSN \textit{multi-hop} para piscicultura no Cooja/Contiki~3.0, separando de forma controlada os efeitos da \textbf{modelagem elétrica do hardware acústico} (LinkQuest UWM1000 vs. referência nativa Z1/CC2420), do \textbf{protocolo MAC/RDC} (CSMA/ContikiMAC, CSMA \textit{Always-On}, Pure ALOHA-RDC~10\% e Pure ALOHA \textit{Always-On}) e da \textbf{temporização acústica em 7~kbps}.
+
+A colocação da \textbf{energia total gasta} em primeiro plano, complementada por séries temporais, monitoramento por nó, Índice de Justiça de Jain e contadores simétricos de camada L2, permitiu demonstrar cinco conclusões principais:
+\begin{enumerate}
+  \item \textbf{Modelagem do hardware acústico (\textbf{A~$\times$~B}):} substituir o perfil nativo do Z1/CC2420 pelo do UWM1000 multiplica a energia total dos 6 nós por \textbf{22,1$\times$ a 25,8$\times$} ($2{,}58$~J $\to 60{,}88$~J em 8~s) sem alterar a confiabilidade de rede, confirmando que simulações sem perfil elétrico acústico subestimam severamente o orçamento energético;
+  \item \textbf{Dilema estrutural do Pure ALOHA (\textbf{B~$\times$~C1~$\times$~C2}):} sob \textit{duty cycling} sem \textit{strobe} (\textbf{C1}), a surdez do receptor colapsa a rede \textit{multi-hop} (PDR de $12{,}0$\% em 8~s, $J_{\text{PDR}} = 0{,}466$, $52{,}5$ tentativas L2/pkt entregue) consumindo ainda mais energia total que CSMA/ContikiMAC; sob rádio \textit{Always-On} (\textbf{C2}), a energia total explode para \textbf{543,6~J em 8~s ($8{,}9\times$~\textbf{B})} e \textbf{1490,1~J em 30~s ($22{,}6\times$~\textbf{B})}, derrubando a autonomia útil (DoD~80\%) para apenas \textbf{5,3~dias};
+  \item \textbf{Isolamento do CCA e vulnerabilidade em 7~kbps:} sob o mesmo rádio \textit{Always-On} (\textbf{B\_ON~$\times$~C2}), remover o CCA aumenta latência ($5{,}4\times$ em 4~s), falhas \texttt{NoACK}, descartes e trocas de rota; além disso, a análise analítica na taxa real de 7~kbps revela que a probabilidade de colisão em Pure ALOHA salta de $2{,}45$\% (250~kbps) para \textbf{54,3\% em 1~s};
+  \item \textbf{Superioridade operacional do CSMA/ContikiMAC + UWM1000 (\textbf{B}):} em 8~s, combina PDR de $99{,}50 \pm 1{,}12$\%, justiça plena ($J_{\text{PDR}} = 1{,}000$), latência de $1419 \pm 187$~ms e o menor custo por salto ($260{,}7 \pm 15{,}6$~mJ/salto); em 30~s, economiza contrafactualmente \textbf{40,1\%--55,5\%} (vs. S2C \textit{Standby}) e \textbf{68,0\%--84,3\%} (vs. S2C \textit{Listen}) frente ao modem de~\cite{guilherme2024};
+  \item \textbf{Autonomia em escala horária:} o \textit{duty-cycle} programado com \textit{Sleep Mode} de 8~mW eleva a autonomia útil (DoD~80\%) do nó limitante N4 para \textbf{481--497~dias} ($>90\times$ sobre o ALOHA \textit{Always-On}), favorecendo a cadência de 1~h sob o critério energético.
+\end{enumerate}
+
+Como trabalhos futuros, propõe-se: (a)~reproduzir a comparação CSMA vs. ALOHA e protocolos MAC com \textit{handshake} (como Slotted FAMA e T-Lohi) em simuladores hidroacústicos dedicados (DESERT Underwater / Aqua-Sim) com absorção de Thorp e duração física nativa em 7~kbps; (b)~implementar roteamento sensível à energia residual no Rime~\texttt{collect} para mitigar o efeito funil em N4 e N5; e (c)~integrar sondas de oxigênio dissolvido, \textit{power gating} e validação experimental em tanque real.
+
+\IEEEtriggeratref{10}
+\begin{thebibliography}{12}
+
+\bibitem{boyd1998}
+C.~E.~Boyd and C.~S.~Tucker, \textit{Pond Aquaculture Water Quality Management}. Boston, MA, USA: Kluwer Academic Publishers, 1998.
+
+\bibitem{chen2015}
+J.-H.~Chen, W.-T.~Sung, and G.-Y.~Lin, ``Automated monitoring system for the fish farm aquaculture environment,'' in \textit{Proc. IEEE Int. Conf. on Systems, Man, and Cybernetics (SMC)}, pp.~1161--1166, Oct. 2015.
+
+\bibitem{akyildiz2005}
+I.~F.~Akyildiz, D.~Pompili, and T.~Melodia, ``Underwater acoustic sensor networks: Research challenges,'' \textit{Ad Hoc Networks}, vol.~3, no.~3, pp.~257--279, May 2005.
+
+\bibitem{felemban2015}
+E.~Felemban, F.~K.~Shaikh, U.~M.~Qureshi, A.~A.~Sheikh, and S.~B.~Qaisar, ``Underwater sensor network applications: A comprehensive survey,'' \textit{Int. Journal of Distributed Sensor Networks}, vol.~11, no.~11, pp.~1--14, Nov. 2015.
+
+\bibitem{zia2021}
+M.~Y.~I.~Zia, J.~Poncela, and P.~Otero, ``State-of-the-art underwater acoustic communication modems: Classifications, analyses and design challenges,'' \textit{Wireless Personal Communications}, vol.~116, pp.~1325--1360, 2021.
+
+\bibitem{linkquest_uwm1000}
+LinkQuest Inc., \textit{SoundLink Underwater Acoustic Modems — UWM1000 Shallow Water, Super Low Power Datasheet}, San Diego, CA, USA. Disponível em: \url{https://www.link-quest.com/html/uwm_hr.pdf}.
+
+\bibitem{evologics_s2c}
+EvoLogics GmbH, \textit{S2C R 42/65 Underwater Acoustic Modem — Technical Specifications Datasheet}, Berlin, Germany, 2021.
+
+\bibitem{guilherme2024}
+M.~G.~L.~Guilherme, ``Análise do Consumo de Energia de uma Rede Sensora Subaquática,'' Relatório de Projeto, Centro de Informática (CIn), Universidade Federal de Pernambuco (UFPE), Recife, PE, Brasil, 2024.
+
+\bibitem{zolertia_z1}
+Zolertia, \textit{Z1 Datasheet — Low-Power Wireless Sensor Module (MSP430F2617 + CC2420)}, Barcelona, Spain, Rev.~1.1, 2010.
+
+\bibitem{dunkels2004}
+A.~Dunkels, B.~Gr\"onvall, and T.~Voigt, ``Contiki — A lightweight and flexible operating system for tiny networked sensors,'' in \textit{Proc. 29th Annual IEEE Int. Conf. on Local Computer Networks (LCN)}, pp.~455--462, Nov. 2004.
+
+\bibitem{dunkels2011}
+A.~Dunkels, ``The ContikiMAC radio duty cycling protocol,'' SICS Technical Report T2011:13, Swedish Institute of Computer Science, Dec. 2011.
+
+\bibitem{osterlind2006}
+F.~\"Osterlind, A.~Dunkels, J.~Eriksson, N.~Finne, and T.~Voigt, ``Cross-level sensor network simulation with COOJA,'' in \textit{Proc. 31st Annual IEEE Conf. on Local Computer Networks (LCN)}, pp.~641--648, Nov. 2006.
+
+\end{thebibliography}
+
+\end{document}
