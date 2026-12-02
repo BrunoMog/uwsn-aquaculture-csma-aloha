@@ -4,7 +4,7 @@
 # ///
 """
 Gerador de Tabelas e Graficos Multi-Semente (Padrao IEEE) - UWSN Piscicultura (IF747)
-Matriz Experimental Completa (n = 5 sementes = 145 execucoes Cooja MRM):
+Matriz Experimental (n = 5 sementes = 120 execucoes Cooja MRM; A avaliada pareada sobre os traces de B):
   - A    (AIR_CSMA):          MRM Subaquatico | Ref. Energetica Z1/CC2420 | CSMA + ContikiMAC 8 Hz
   - B    (UWM1000_CSMA):      MRM Subaquatico | LinkQuest UWM1000         | CSMA + ContikiMAC 8 Hz
   - B_ON (UWM1000_CSMA_ON):   MRM Subaquatico | LinkQuest UWM1000         | CSMA + NullRDC Always-On
@@ -70,6 +70,7 @@ CONFIG_META = {
         "intervals": INTERVALS_SUB,
         "is_underwater": True,
         "profile": "AIR",
+        "src": "UWM1000_CSMA",  # A pareada: mesmos traces Energest/pacotes de B
     },
     "UWM1000_CSMA": {
         "code": "B",
@@ -142,7 +143,8 @@ def load_all_multiseed():
         for sec in meta["intervals"]:
             runs = []
             for seed in SEEDS:
-                lp = os.path.join(SEEDS_DIR, f"sim_{tag}_{sec}s_seed{seed}.log")
+                src = meta.get("src", tag)
+                lp = os.path.join(SEEDS_DIR, f"sim_{src}_{sec}s_seed{seed}.log")
                 if os.path.exists(lp):
                     runs.append(
                         parse_log(
@@ -172,10 +174,13 @@ def generate_tables(all_metrics, aloha_7k, hours_data):
     csv_rows = []
     lines = []
 
-    lines.append("# Resultados Multi-Semente (n = 5, 145 Execuções Cooja MRM) — UWSN Piscicultura (IF747)")
+    lines.append("# Resultados Multi-Semente (n = 5, 120 Execuções Cooja MRM) — UWSN Piscicultura (IF747)")
     lines.append("")
     lines.append("- **Replicações independentes:** `n = 5` sementes (`123456, 234567, 345678, 456789, 567890`), média $\\pm$ desvio-padrão amostral.")
     lines.append("- **Dimensões isoladas:** **A × B** isola o perfil energético do modem acústico UWM1000 frente ao CC2420 nativo; **B × C1** compara arquiteturas com *duty cycling* (ContikiMAC vs. ALOHA-RDC 10%); **B_ON × C2** isola puramente CCA/CSMA vs. Pure ALOHA sob rádio *Always-On*.")
+    lines.append("- **A pareada:** A (Referência Energética Z1/CC2420) é avaliada semente a semente sobre os **mesmos** traces Energest e registros de pacotes de B, trocando apenas o perfil de potência; PDR, saltos e latência de rádio são idênticos e $\\text{Lat}(B) = \\text{Lat}(A) + h \\cdot 43{,}50$ ms.")
+    lines.append("- **Notação:** $E_{\\text{rede}} = E_{\\text{5sens}} + E_{\\text{Sink}}$; $E_{\\text{sucesso,5sens}} = E_{\\text{5sens}}/N_{\\text{RX}}$; $E_{\\text{sucesso,6nós}} = E_{\\text{rede}}/N_{\\text{RX}}$.")
+    lines.append("- **Snapshots finais:** contadores de energia/MAC/RDC lidos de `[SENSOR FINAL]`/`[SINK FINAL]` em $t = T_{\\text{sim}} - 3$ s (envios encerrados em $T_{\\text{sim}} - 6$ s).")
     lines.append(f"- **Atraso acústico analítico UWM1000:** `{UWM1000_ACOUSTIC_DELAY_PER_HOP_MS:.2f} ms/salto` (`27,43 ms` serialização 7 kbps + `16,07 ms` propagação em 24,1 m).")
     lines.append("")
 
@@ -249,6 +254,19 @@ def generate_tables(all_metrics, aloha_7k, hours_data):
                 "Esuc_Din_mJ": round(d["e_sucesso_dinamico_mJ"], 1),
                 "Esuc_Salto_mJ": round(d["e_sucesso_por_salto_mJ"], 1),
                 "Esuc_ComSink_mJ": round(d["e_sucesso_com_sink_mJ"], 1),
+                "Esuc_5sens_mJ": round(d["e_sucesso_5sens_mJ"], 1),
+                "Esuc_6nos_mJ": round(d["e_sucesso_6nos_mJ"], 1),
+                "RDC_PhyTX": round(d["rdc_phy_tx"], 1),
+                "RDC_Sent": round(d["rdc_rdc_sent"], 1),
+                "RDC_RxBlock": round(d["rdc_rdc_blk"], 1),
+                "RDC_CCABusy": round(d["rdc_cca_busy"], 1),
+                "RDC_AirNoACK": round(d["rdc_air_noack"], 1),
+                "RDC_PhyRX": round(d["rdc_phy_rx"], 1),
+                "E_Ac43B_5Sens_J": round(d["acoustic_43B_sensors_J"], 3),
+                "E_Ac24B_5Sens_J": round(d["acoustic_24B_sensors_J"], 3),
+                "E_Ac43B_6Nos_J": round(d["acoustic_43B_6nodes_J"], 3),
+                "Final_Snapshots_Sens": round(d["final_snapshots_sensors"], 2),
+                "Final_Snapshot_Sink": round(d["final_snapshot_sink"], 2),
             })
     lines.append("")
 
@@ -313,6 +331,42 @@ def generate_tables(all_metrics, aloha_7k, hours_data):
             )
     lines.append("")
 
+    lines.append("## Tabela 4b — Eventos Físicos do RDC (5 Sensores, Média n = 5), Separados dos Status de Callback MAC")
+    lines.append("")
+    lines.append("- `phy_tx`: quadros físicos irradiados (inclui cada strobe do ContikiMAC); `rdc_sent`: envios RDC que chegaram ao ar (1 por quadro de dados/broadcast); `rdc_blk`: envios recusados localmente por rádio ocupado/recepção em curso (não chegam ao ar); `cca_busy`: CCA ocupado antes do envio; `air_noack`: quadros irradiados sem ACK; `phy_rx`: quadros recebidos e entregues ao MAC.")
+    lines.append("")
+    lines.append("| Config. | Int. | phy_tx | rdc_sent | rdc_blk | cca_busy | air_noack | phy_rx | MAC col | MAC noack |")
+    lines.append("| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |")
+    for sec in INTERVALS_SUB:
+        for tag in UWM_ORDER:
+            d = all_metrics[tag][sec]
+            lines.append(
+                f"| **{CONFIG_META[tag]['short']}** | {sec} s | {d['rdc_phy_tx']:.0f} | {d['rdc_rdc_sent']:.0f} | "
+                f"{d['rdc_rdc_blk']:.0f} | {d['rdc_cca_busy']:.0f} | {d['rdc_air_noack']:.0f} | {d['rdc_phy_rx']:.0f} | "
+                f"{d['mac_col']:.0f} | {d['mac_noack']:.0f} |"
+            )
+    lines.append("")
+
+    # -----------------------------------------------------------------------
+    # TABELA 4c: Energia ajustada a duracao acustica do quadro (7 kbps)
+    # -----------------------------------------------------------------------
+    lines.append("## Tabela 4c — Abstração Energest (250 kbps, primária) vs. Modelo Ajustado à Duração Acústica do Quadro (7 kbps)")
+    lines.append("")
+    lines.append("- Modelo complementar: $t_{\\text{TX,ac}} = N_{\\text{rdc\\_sent}} \\cdot T_{\\text{ac}}$ ($T_{\\text{ac}} = 27{,}43$ ms p/ 24 B ou $49{,}14$ ms p/ 43 B); cada quadro recebido ($N_{\\text{phy\\_rx}}$) passa a durar $T_{\\text{ac}}$. Em modos sempre ligados (B_ON, C2) o tempo ligado total é conservado (o TX adicional sai da escuta ociosa); em modos com *duty cycling* (B, C1) o tempo adicional sai do *sleep*. No ContikiMAC o trem de *strobes* de 250 kbps não é replicado (1 quadro acústico por envio), logo o ajuste é um limite inferior para B.")
+    lines.append("")
+    lines.append("| Config. | Int. | E. 5 Sens. Energest (J) | E. 5 Sens. Ac. 24 B (J) | E. 5 Sens. Ac. 43 B (J) | $E_{\\text{TX}}$ Energest (J) | $E_{\\text{TX}}$ Ac. 43 B (J) | E. Rede Energest (J) | E. Rede Ac. 43 B (J) |")
+    lines.append("| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |")
+    for sec in INTERVALS_SUB:
+        for tag in UWM_ORDER:
+            d = all_metrics[tag][sec]
+            lines.append(
+                f"| **{CONFIG_META[tag]['short']}** | {sec} s | {d['total_network_energy_J']:.2f} | "
+                f"{d['acoustic_24B_sensors_J']:.2f} | {d['acoustic_43B_sensors_J']:.2f} | "
+                f"{d['sensor_e_tx_J']:.2f} | {d['acoustic_43B_tx_sensors_J']:.2f} | "
+                f"{d['total_6nodes_energy_J']:.2f} | {d['acoustic_43B_6nodes_J']:.2f} |"
+            )
+    lines.append("")
+
     # -----------------------------------------------------------------------
     # TABELA 5: Perfil Detalhado por No (N1..N5 + Sink) em 8 s e 1 s
     # -----------------------------------------------------------------------
@@ -340,15 +394,19 @@ def generate_tables(all_metrics, aloha_7k, hours_data):
     # -----------------------------------------------------------------------
     # TABELA 6: Modelo Analitico Pure ALOHA 250 kbps vs 7 kbps Acustico
     # -----------------------------------------------------------------------
-    lines.append("## Tabela 6 — Modelo Analítico de Vulnerabilidade Pure ALOHA ($P_{\\text{sem col}} = e^{-2G}$): CC2420 250 kbps vs. UWM1000 7 kbps")
+    lines.append("## Tabela 6 — Modelo Analítico Canônico do Pure ALOHA ($P_{\\text{col}} = 1 - e^{-2G}$, $G = \\lambda T$): 250 kbps vs. 7 kbps, Mesmo Tamanho de Quadro")
     lines.append("")
-    lines.append("| Int. | $\\lambda_{\\text{link}}$ (pkt/s) | $G$ @ 250 kbps (43 B) | $P_{\\text{col}}$ @ 250 kbps | $G$ @ 7 kbps (24 B) | $P_{\\text{col}}$ @ 7 kbps (24 B) | $G$ @ 7 kbps + Prop. | **$P_{\\text{col}}$ @ 7 kbps + Prop.** |")
+    lines.append(f"- $\\lambda_0 = (5/I) \\cdot \\bar h$ com $\\bar h = {aloha_7k['avg_hops']:.2f}$ (carga inicial ofertada, sem retransmissões); $\\lambda_{{\\text{{eff}}}} = (5/I) \\cdot$ (tentativas L2 medidas por pacote originado em C2), que inclui saltos e retransmissões.")
+    lines.append("- Hipóteses: (i) domínio de colisão único, sem captura; (ii) chegadas aproximadas por Poisson; (iii) *beacons* do Collect e ACKs fora de $\\lambda$. Forma canônica $2T$ (sem somar $\\tau_p$).")
+    lines.append("")
+    lines.append("| Int. | $\\lambda_0$ (quadros/s) | $P_{\\text{col}}$ 24 B @ 250 kbps (0,768 ms) | $P_{\\text{col}}$ 24 B @ 7 kbps (27,43 ms) | $P_{\\text{col}}$ 43 B @ 250 kbps (1,376 ms) | $P_{\\text{col}}$ 43 B @ 7 kbps (49,14 ms) | $\\lambda_{\\text{eff}}$ (quadros/s) | **$P_{\\text{col}}$ 43 B @ 7 kbps c/ $\\lambda_{\\text{eff}}$** |")
     lines.append("| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |")
     for r in aloha_7k["intervals"]:
+        le = f"{r['lam_eff_hz']:.2f}" if "lam_eff_hz" in r else "—"
+        pe = f"**{r['Pcol_eff_7k_43B_pct']:.1f}%**" if "lam_eff_hz" in r else "—"
         lines.append(
-            f"| **{r['sec']} s** | {r['lam_link_hz']:.2f} | {r['G_250kbps']:.4f} | {r['P_col_250kbps_pct']:.2f}% | "
-            f"{r['G_7kbps_payload']:.3f} | {r['P_col_7kbps_payload_pct']:.1f}% | "
-            f"{r['G_7kbps_plus_prop']:.3f} | **{r['P_col_7kbps_plus_prop_pct']:.1f}%** |"
+            f"| **{r['sec']} s** | {r['lam0_hz']:.2f} | {r['Pcol0_250_24B_pct']:.2f}% | {r['Pcol0_7k_24B_pct']:.1f}% | "
+            f"{r['Pcol0_250_43B_pct']:.2f}% | {r['Pcol0_7k_43B_pct']:.1f}% | {le} | {pe} |"
         )
     lines.append("")
 
@@ -384,16 +442,19 @@ def generate_tables(all_metrics, aloha_7k, hours_data):
     # -----------------------------------------------------------------------
     # TABELA 8: Autonomia em Escala de Horas (LiFePO4 12 V 10 Ah, DoD 80%)
     # -----------------------------------------------------------------------
-    lines.append("## Tabela 8 — Projeção em Escala de Horas (1 h–8 h, LiFePO4 12 V 10 Ah, DoD 80% = 345,6 kJ/nó): CSMA vs. ALOHA")
+    h0 = hours_data[0]
+    lines.append("## Tabela 8 — Projeção Teórica em Escala de Horas (LiFePO4 12 V / 10 Ah, DoD 80% = 345,6 kJ/nó)")
     lines.append("")
-    lines.append("| Int. | Pkts/Dia | E/Dia CSMA Sleep (kJ) | Autonomia CSMA Sleep (Méd. / N4, DoD 80%) | Autonomia CSMA RDC 24h (Méd. / N4) | Autonomia ALOHA-RDC 10% | Autonomia ALOHA Always-On |")
-    lines.append("| :---: | :---: | :---: | :---: | :---: | :---: | :---: |")
+    lines.append(f"- Decomposição sem dupla contagem: $E_{{\\text{{dia}}}} = P_{{\\text{{sleep}}}}(86400 - t_{{\\text{{ativo}}}}) + P_{{\\text{{bg,RDC}}}}\\, t_{{\\text{{ativo}}}} + N_{{\\text{{pkt/dia}}}}\\, e_{{\\text{{marg}}}}$, com $P_{{\\text{{bg,RDC}}}}$ e $e_{{\\text{{marg}}}}$ obtidos de $P(I) = P_{{\\text{{bg}}}} + r(I)\\, e_{{\\text{{marg}}}}$ entre os dois regimes sem congestão (30 s e 8 s, ambos com PDR = 100%). Config. B: $P_{{\\text{{bg,RDC}}}} = {h0['p_bg_5sens_mW']/5:.2f}$ mW/nó, $e_{{\\text{{marg}}}} = {h0['e_marg_pkt_mJ']:.1f}$ mJ/pacote originado (rede); N4: $e_{{\\text{{marg,N4}}}} = {h0['e_marg_n4_mJ']:.1f}$ mJ/pacote. Hipótese: janela ativa de 10 s por ciclo.")
+    lines.append("")
+    lines.append("| Int. | Pkts/Dia | E/Dia CSMA Sleep (kJ) | E. Comunic./Dia (kJ) | Autonomia CSMA Sleep (Méd. / N4) | Autonomia CSMA RDC 24 h (Méd. / N4) | Autonomia ALOHA-RDC | Autonomia ALOHA Always-On |")
+    lines.append("| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |")
     for r in hours_data:
         lines.append(
-            f"| **{r['label']}** | {r['pkts_tx_day']} | {r['e_day_sleep_J']/1000:.2f} | "
+            f"| **{r['label']}** | {r['pkts_tx_day']} | {r['e_day_sleep_J']/1000:.2f} | {r['e_day_comm_J']/1000:.3f} | "
             f"**{r['days_bat_sleep_dod80']:.0f} d ({r['months_bat_sleep_dod80']:.1f} m) / {r['days_n4_sleep_dod80']:.0f} d** | "
             f"{r['days_bat_rdc_on_dod80']:.0f} d / {r['days_n4_rdc_on_dod80']:.0f} d | "
-            f"{r['days_aloha_rdc_dod80']:.1f} d (PDR<15%) | **{r['days_aloha_on_dod80']:.1f} d** |"
+            f"{r['days_aloha_rdc_dod80']:.1f} d | **{r['days_aloha_on_dod80']:.1f} d** |"
         )
     lines.append("")
 
@@ -457,7 +518,7 @@ def generate_plots(all_metrics, aloha_7k, hours_data):
         )
     ax1.set_yscale("log")
     ax1.set_title("(a) Energia Total da Rede (5 Sensores + Sink, Escala Log)")
-    ax1.set_xlabel("Intervalo de Transmissão (1–8s: janela 125 s; 30s: janela 335 s)")
+    ax1.set_xlabel("Intervalo de Transmissão (1–8s: janela ~122 s; 30s: janela ~332 s)")
     ax1.set_ylabel("Energia Total Gasta — 6 Nós (J, log)")
     ax1.set_xticks(x_sub)
     ax1.set_xticklabels(lbl_sub)
@@ -494,7 +555,7 @@ def generate_plots(all_metrics, aloha_7k, hours_data):
     ax2.bar(cx, emcu, width=w_bar, bottom=b3, color="#59a14f", label="MCU (MSP430F2617)")
 
     ax2.set_title("(b) Decomposição Absoluta da Energia (5 Sensores em 8 s)")
-    ax2.set_ylabel("Energia Absoluta Gasta em 125 s (J)")
+    ax2.set_ylabel("Energia Absoluta Gasta em ~122 s (J)")
     ax2.set_xticks(cx)
     ax2.set_xticklabels(cfg_labels, fontsize=8.3)
     ax2.set_ylim(0, max(etot) * 1.24)
@@ -518,12 +579,12 @@ def generate_plots(all_metrics, aloha_7k, hours_data):
     # (a) Evolucao temporal E(t) da soma dos 6 nos (semente 123456, intervalo 8s)
     for tag in ["AIR_CSMA", "UWM1000_CSMA", "UWM1000_ALOHA_RDC", "UWM1000_ALOHA_ON"]:
         meta = CONFIG_META[tag]
-        lp = os.path.join(SEEDS_DIR, f"sim_{tag}_8s_seed123456.log")
+        lp = os.path.join(SEEDS_DIR, f"sim_{meta.get('src', tag)}_8s_seed123456.log")
         if not os.path.exists(lp):
             continue
         ts_by_node = extract_time_series(lp, profile_key=meta["profile"])
-        # Interpola/amostra energia total dos 6 nos em grade de 5 s (25 s a 145 s)
-        grid = list(range(25, 146, 5))
+        # Interpola/amostra energia total dos 6 nos ate o snapshot [SENSOR/SINK FINAL] (~148 s)
+        grid = list(range(25, 146, 5)) + [149]
         totals = []
         for tg in grid:
             s_e = 0.0
@@ -575,7 +636,7 @@ def generate_plots(all_metrics, aloha_7k, hours_data):
         )
     ax_n.set_yscale("log")
     ax_n.set_title("(b) Energia Total por Nó em 8 s — Efeito Funil vs. Always-On")
-    ax_n.set_ylabel("Energia Total por Nó em 125 s (J, log)")
+    ax_n.set_ylabel("Energia Total por Nó em ~122 s (J, log)")
     ax_n.set_xticks(nx)
     ax_n.set_xticklabels(node_short, fontsize=8.4)
     ax_n.set_ylim(0.08, 950)
@@ -704,37 +765,44 @@ def generate_plots(all_metrics, aloha_7k, hours_data):
     ax_m.set_ylim(1.5, 900)
     ax_m.legend(fontsize=7.6, loc="upper right")
 
-    # (b) Modelo Analitico Pure ALOHA: 250 kbps emulado vs 7 kbps acustico UWM1000
+    # (b) Modelo Analitico Canonico Pure ALOHA (2T): 250 kbps vs 7 kbps (mesmo tamanho de quadro)
     a_rows = aloha_7k["intervals"]
-    pcol_250 = [r["P_col_250kbps_pct"] for r in a_rows]
-    pcol_7k = [r["P_col_7kbps_payload_pct"] for r in a_rows]
-    pcol_7kp = [r["P_col_7kbps_plus_prop_pct"] for r in a_rows]
+    pcol_250_43 = [r["Pcol0_250_43B_pct"] for r in a_rows]
+    pcol_7k_24 = [r["Pcol0_7k_24B_pct"] for r in a_rows]
+    pcol_7k_43 = [r["Pcol0_7k_43B_pct"] for r in a_rows]
+    pcol_eff_43 = [r.get("Pcol_eff_7k_43B_pct", r["Pcol0_7k_43B_pct"]) for r in a_rows]
 
-    ax_a.plot(x_sub, pcol_250, color="#1f5a99", marker="o", linestyle="--", linewidth=2.0,
-              label="CC2420 Emulado 250 kbps ($T = 1{,}38$ ms)")
-    ax_a.plot(x_sub, pcol_7k, color="#ff7f0e", marker="s", linestyle="-", linewidth=2.2,
-              label="UWM1000 7 kbps Payload ($T = 27{,}43$ ms)")
-    ax_a.plot(x_sub, pcol_7kp, color="#d62728", marker="^", linestyle="-", linewidth=2.2,
-              label="UWM1000 7 kbps + Propagação ($T+\\tau_p = 43{,}5$ ms)")
+    ax_a.plot(x_sub, pcol_250_43, color="#1f5a99", marker="o", linestyle="--", linewidth=2.0,
+              label="CC2420 250 kbps (43 B, $T = 1{,}38$ ms, $\\lambda_0$)")
+    ax_a.plot(x_sub, pcol_7k_24, color="#ff7f0e", marker="s", linestyle="-", linewidth=2.1,
+              label="UWM1000 7 kbps (24 B, $T = 27{,}43$ ms, $\\lambda_0$)")
+    ax_a.plot(x_sub, pcol_7k_43, color="#d62728", marker="^", linestyle="-", linewidth=2.2,
+              label="UWM1000 7 kbps (43 B, $T = 49{,}14$ ms, $\\lambda_0$)")
+    ax_a.plot(x_sub, pcol_eff_43, color="#7a0019", marker="D", linestyle=":", linewidth=1.9,
+              label="UWM1000 7 kbps (43 B, carga efetiva $\\lambda_{\\mathrm{eff}}$)")
 
     for i in [0, 1, 2, 3, 4]:
-        dx = 10 if i in (1, 2) else 0
-        ax_a.annotate(f"{pcol_7kp[i]:.1f}%", xy=(i, pcol_7kp[i]), xytext=(dx, 7),
-                      textcoords="offset points", ha="center", fontsize=7.6,
+        dx = 12 if i in (1, 2) else (0 if i == 4 else 8)
+        dy = 7 if i != 0 else -14
+        ax_a.annotate(f"{pcol_7k_43[i]:.1f}%", xy=(i, pcol_7k_43[i]), xytext=(dx, dy),
+                      textcoords="offset points", ha="center", fontsize=7.3,
                       fontweight="bold", color="#a31616",
-                      bbox=dict(boxstyle="round,pad=0.12", fc="white", ec="none", alpha=0.85))
+                      bbox=dict(boxstyle="round,pad=0.10", fc="white", ec="none", alpha=0.85))
         if i == 0:
-            ax_a.annotate(f"{pcol_250[i]:.1f}%", xy=(i, pcol_250[i]), xytext=(8, 4),
-                          textcoords="offset points", ha="left", fontsize=7.5,
+            ax_a.annotate(f"{pcol_eff_43[0]:.1f}%", xy=(0, pcol_eff_43[0]), xytext=(10, 4),
+                          textcoords="offset points", ha="left", fontsize=7.3,
+                          fontweight="bold", color="#7a0019")
+            ax_a.annotate(f"{pcol_250_43[0]:.1f}%", xy=(0, pcol_250_43[0]), xytext=(8, 4),
+                          textcoords="offset points", ha="left", fontsize=7.3,
                           fontweight="bold", color="#1f5a99")
 
-    ax_a.set_title("(b) Probabilidade Analítica de Colisão Pure ALOHA ($1 - e^{-2G}$)")
-    ax_a.set_xlabel("Intervalo de Transmissão (5 Sensores, 1,8 Saltos Médios)")
+    ax_a.set_title("(b) Colisão Analítica Pure ALOHA Canônico ($P_{\\mathrm{col}} = 1 - e^{-2\\lambda T}$)")
+    ax_a.set_xlabel(f"Intervalo de Transmissão (5 Sensores, {aloha_7k['avg_hops']:.2f} Saltos Médios)")
     ax_a.set_ylabel("Probabilidade de Colisão por Tentativa (%)")
     ax_a.set_xticks(x_sub)
     ax_a.set_xticklabels(lbl_sub)
-    ax_a.set_ylim(-2, 72)
-    ax_a.legend(fontsize=7.7, loc="upper right")
+    ax_a.set_ylim(-2, 108)
+    ax_a.legend(fontsize=7.1, loc="upper right")
 
     save_fig(fig, "04_camada_mac_retransmissoes_e_escala_7kbps")
 
@@ -959,10 +1027,12 @@ def generate_plots(all_metrics, aloha_7k, hours_data):
 
 
 if __name__ == "__main__":
-    print(">>> Agregando 145 replicacoes multi-semente (n = 5) e gerando graficos padrao IEEE...")
+    print(">>> Agregando 120 replicacoes multi-semente (n = 5, A pareada a B) e gerando graficos padrao IEEE...")
     all_metrics = load_all_multiseed()
+    l2_eff_c2 = {s: all_metrics["UWM1000_ALOHA_ON"][s]["l2_per_l7_tx"] for s in INTERVALS_SUB}
     aloha_7k = compute_pure_aloha_7kbps_model(
-        avg_hops=all_metrics["UWM1000_CSMA"][8]["avg_hops_delivered"]
+        avg_hops=all_metrics["UWM1000_CSMA"][8]["avg_hops_delivered"],
+        l2_att_per_pkt=l2_eff_c2,
     )
     hours_data = compute_hours_projection(
         all_metrics["UWM1000_CSMA"],
@@ -979,7 +1049,7 @@ if __name__ == "__main__":
     plot_files = generate_plots(all_metrics, aloha_7k, hours_data)
 
     print("\n" + "=" * 92)
-    print(" ARQUIVOS MULTI-SEMENTE (145 EXECUCOES) GERADOS:")
+    print(" ARQUIVOS MULTI-SEMENTE (120 EXECUCOES + A PAREADA) GERADOS:")
     print("=" * 92)
     print(f"  [Tabelas Markdown] : {md_file}")
     print(f"  [Planilha CSV]     : {csv_file}")

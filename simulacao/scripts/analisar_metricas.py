@@ -151,6 +151,53 @@ def eval_profile_energy_mJ(times_ms, profile_key):
     }
 
 
+RDC_KEYS = ("phy_tx", "rdc_sent", "rdc_blk", "cca_busy", "air_noack", "phy_rx")
+MAC_KEYS = ("req", "att", "ok", "noack", "col", "rex", "drop")
+RE_KV = re.compile(r"(\w+)=(\d+)\b")
+
+# Modos com radio sempre ligado (NullRDC / AlohaAlwaysOn): tempo ligado conservado
+ALWAYS_ON_RDCS = ("nullrdc", "AlohaAlwaysOn")
+ACOUSTIC_FRAME_MS = {
+    "24B": UWM1000_SERIALIZATION_MS,                                   # 27.43 ms
+    "43B": (CC2420_MIN_FRAME_BYTES * 8 / UWM1000_PAYLOAD_BPS) * 1000.0,  # 49.14 ms
+}
+
+
+def eval_acoustic_7kbps_energy_mJ(times_ms, rdc_counts, rdc_name, frame_key="43B"):
+    """
+    Modelo de energia ajustado a duracao do quadro acustico a 7 kbps (UWM1000).
+
+    O Energest mede os tempos de TX/RX do CC2420 emulado (250 kbps). Este modelo
+    complementar substitui a duracao de cada quadro fisico pela duracao acustica:
+      - TX: t_tx,ac = N_tx * T_ac, com N_tx = rdc_sent (um quadro por envio RDC;
+        no ContikiMAC conta apenas o 1o strobe, ou seja, o trem de strobes de
+        250 kbps NAO e replicado no meio acustico -> limite inferior p/ ContikiMAC).
+      - RX: cada quadro recebido (phy_rx) passa de T_250 para T_ac.
+      - Radio sempre ligado (B_ON, C2): o tempo total ligado e conservado; o tempo
+        extra de TX/RX sai da escuta ociosa (t_rx,ac = t_on - t_tx,ac).
+      - Duty cycling (B, C1, REF): o tempo extra de TX/RX sai do sleep.
+    """
+    t_ac = ACOUSTIC_FRAME_MS[frame_key]
+    t_250 = CC2420_FRAME_TX_MS
+    n_tx = rdc_counts.get("rdc_sent", 0)
+    n_rx = rdc_counts.get("phy_rx", 0)
+    tx = float(times_ms["tx_ms"])
+    rx = float(times_ms["rx_ms"])
+    sl = float(times_ms["sleep_ms"])
+    tx_ac = n_tx * t_ac
+    if rdc_name in ALWAYS_ON_RDCS:
+        t_on = tx + rx
+        rx_ac = max(0.0, t_on - tx_ac)
+        sl_ac = sl
+    else:
+        rx_ac = rx + n_rx * max(0.0, t_ac - t_250)
+        on_ac = tx_ac + rx_ac
+        sl_ac = max(0.0, (tx + rx + sl) - on_ac)
+    t_new = dict(times_ms)
+    t_new.update({"tx_ms": tx_ac, "rx_ms": rx_ac, "sleep_ms": sl_ac})
+    return eval_profile_energy_mJ(t_new, "UWM1000")
+
+
 def extract_time_series(filepath, profile_key=None):
     """
     Extrai series temporais de energia acumulada E(t) em Joules por no (1..6)
@@ -160,11 +207,11 @@ def extract_time_series(filepath, profile_key=None):
 
     re_init = re.compile(r"modem=([^,\s\)]+)")
     re_tx = re.compile(
-        r"^(\d+)\s+\[ID:\d+\]\s+\[SENSOR TX\]\s+node=(\d+)\s+seq=\d+\s+.*?"
+        r"^(\d+)\s+\[ID:\d+\]\s+\[SENSOR (?:TX|FINAL)\]\s+node=(\d+)\s+.*?"
         r"energy_uJ=(\d+)\s+tx_ms=(\d+)\s+rx_ms=(\d+)\s+sleep_ms=(\d+)\s+cpu_ms=(\d+)\s+lpm_ms=(\d+)"
     )
     re_sink = re.compile(
-        r"^(\d+)\s+\[ID:\d+\]\s+\[SINK ENERGY\]\s+node=(\d+)\s+time=\d+\s+"
+        r"^(\d+)\s+\[ID:\d+\]\s+\[SINK (?:ENERGY|FINAL)\]\s+node=(\d+)\s+time=\d+\s+"
         r"energy_uJ=(\d+)\s+tx_ms=(\d+)\s+rx_ms=(\d+)\s+sleep_ms=(\d+)\s+cpu_ms=(\d+)\s+lpm_ms=(\d+)"
     )
 
@@ -237,6 +284,9 @@ def parse_log(filepath, save_json=None, is_underwater=None, profile_override=Non
         r"(?:\s+mac_req=(\d+)\s+mac_att=(\d+)\s+mac_ok=(\d+)\s+mac_noack=(\d+)\s+mac_col=(\d+)\s+mac_rex=(\d+)\s+mac_drop=(\d+))?"
     )
     re_link = re.compile(r"^(\d+)\s+\[ID:(\d+)\]\s+#L\s+(\d+)\s+1\b")
+    re_final = re.compile(r"^(\d+)\s+\[ID:\d+\]\s+\[(?:SENSOR|SINK) FINAL\]\s+node=(\d+)\s+(.*)$")
+    node_last_rdc = {}
+    node_final = {}
 
     # Pass 1: detectar banner para definir profile_key e delay_per_hop_ms com precisao
     with open(filepath, "r", errors="ignore") as f:
@@ -263,6 +313,13 @@ def parse_log(filepath, save_json=None, is_underwater=None, profile_override=Non
     with open(filepath, "r", errors="ignore") as f:
         for line in f:
             line = line.strip()
+            m_fin = re_final.search(line)
+            if m_fin:
+                last_event_us = max(last_event_us, int(m_fin.group(1)))
+                kv = {k: int(v) for k, v in RE_KV.findall(m_fin.group(3))}
+                node_final[int(m_fin.group(2))] = kv
+                continue
+
             m_tx = re_tx.search(line)
             if m_tx:
                 sim_us = int(m_tx.group(1))
@@ -297,6 +354,9 @@ def parse_log(filepath, save_json=None, is_underwater=None, profile_override=Non
                         "rex": int(m_tx.group(15)),
                         "drop": int(m_tx.group(16)),
                     }
+                kv = dict(RE_KV.findall(line))
+                if "phy_tx" in kv:
+                    node_last_rdc[node] = {k: int(kv[k]) for k in RDC_KEYS}
                 continue
 
             m_sink = re_sink_e.search(line)
@@ -323,6 +383,9 @@ def parse_log(filepath, save_json=None, is_underwater=None, profile_override=Non
                         "rex": int(m_sink.group(15)),
                         "drop": int(m_sink.group(16)),
                     }
+                kv = dict(RE_KV.findall(line))
+                if "phy_tx" in kv:
+                    node_last_rdc[node] = {k: int(kv[k]) for k in RDC_KEYS}
                 continue
 
             m_rx = re_rx.search(line)
@@ -371,6 +434,14 @@ def parse_log(filepath, save_json=None, is_underwater=None, profile_override=Non
                 else:
                     node_parent_seen[nid] = parent
 
+    # Snapshots [SENSOR FINAL]/[SINK FINAL] (dur-3 s) sao autoritativos: incluem a
+    # energia e os contadores MAC/RDC do ultimo pacote (sem truncamento).
+    for node, kv in node_final.items():
+        node_last_energy_mJ[node] = kv.get("energy_uJ", 0) / 1000.0
+        node_last_times_ms[node] = {k: kv[k] for k in ("tx_ms", "rx_ms", "sleep_ms", "cpu_ms", "lpm_ms")}
+        node_last_mac[node] = {k: kv.get(f"mac_{k}", 0) for k in MAC_KEYS}
+        node_last_rdc[node] = {k: kv.get(k, 0) for k in RDC_KEYS}
+    final_nodes = sorted(node_final.keys())
     sensor_ids = sorted(tx_packets.keys() | rx_unique.keys())
     total_tx = sum(len(tx_packets[n]) for n in sensor_ids)
     total_rx = sum(len(rx_unique[n]) for n in sensor_ids)
@@ -407,6 +478,9 @@ def parse_log(filepath, save_json=None, is_underwater=None, profile_override=Non
     sum_sleep_ms = 0.0
 
     mac_totals = {"req": 0, "att": 0, "ok": 0, "noack": 0, "col": 0, "rex": 0, "drop": 0}
+    rdc_totals = {k: 0 for k in RDC_KEYS}
+    acoustic_sensors = {"24B": 0.0, "43B": 0.0}
+    acoustic_tx_sensors = {"24B": 0.0, "43B": 0.0}
     total_parent_changes = 0
 
     for n in sensor_ids:
@@ -459,6 +533,16 @@ def parse_log(filepath, save_json=None, is_underwater=None, profile_override=Non
         nm = node_last_mac.get(n, {"req": 0, "att": 0, "ok": 0, "noack": 0, "col": 0, "rex": 0, "drop": 0})
         for k in mac_totals:
             mac_totals[k] += nm[k]
+        nr = node_last_rdc.get(n, {k: 0 for k in RDC_KEYS})
+        for k in RDC_KEYS:
+            rdc_totals[k] += nr[k]
+        n_ac = {}
+        if times:
+            for fk in ("24B", "43B"):
+                bd_ac = eval_acoustic_7kbps_energy_mJ(times, nr, detected_rdc, fk)
+                n_ac[fk] = bd_ac["total_mJ"]
+                acoustic_sensors[fk] += bd_ac["total_mJ"]
+                acoustic_tx_sensors[fk] += bd_ac["tx_mJ"]
         p_chg = node_parent_changes.get(n, 0)
         total_parent_changes += p_chg
 
@@ -496,6 +580,10 @@ def parse_log(filepath, save_json=None, is_underwater=None, profile_override=Non
             "mac_rex": nm["rex"],
             "mac_drop": nm["drop"],
             "parent_changes": p_chg,
+            "has_final": n in node_final,
+            "acoustic_43B_energy_J": n_ac.get("43B", 0.0) / 1000.0,
+            "acoustic_24B_energy_J": n_ac.get("24B", 0.0) / 1000.0,
+            **{f"rdc_{k}": nr[k] for k in RDC_KEYS},
             "s2c_standby_energy_mJ": bd_s2c_sb["total_mJ"],
             "s2c_standby_power_W": (bd_s2c_sb["total_mJ"] / n_win_s) / 1000.0,
             "s2c_listen_energy_mJ": bd_s2c_ls["total_mJ"],
@@ -511,8 +599,15 @@ def parse_log(filepath, save_json=None, is_underwater=None, profile_override=Non
         s_s2c_ls = eval_profile_energy_mJ(st, "S2C_R_42_65_LISTEN")
         st_sum = max(1.0, st["tx_ms"] + st["rx_ms"] + st["sleep_ms"])
         sm = node_last_mac.get(1, {"req": 0, "att": 0, "ok": 0, "noack": 0, "col": 0, "rex": 0, "drop": 0})
+        srd = node_last_rdc.get(1, {k: 0 for k in RDC_KEYS})
+        s_ac43 = eval_acoustic_7kbps_energy_mJ(st, srd, detected_rdc, "43B")
+        s_ac24 = eval_acoustic_7kbps_energy_mJ(st, srd, detected_rdc, "24B")
         sink_stats = {
             "label": NODE_LABELS[1],
+            "has_final": 1 in node_final,
+            "acoustic_43B_energy_J": s_ac43["total_mJ"] / 1000.0,
+            "acoustic_24B_energy_J": s_ac24["total_mJ"] / 1000.0,
+            **{f"rdc_{k}": srd[k] for k in RDC_KEYS},
             "window_sec": s_win_s,
             "energy_mJ": s_bd["total_mJ"],
             "energy_J": s_bd["total_mJ"] / 1000.0,
@@ -624,7 +719,20 @@ def parse_log(filepath, save_json=None, is_underwater=None, profile_override=Non
         "mac_rexmit_pct": mac_rexmit_pct,
         "mac_drop_pct": mac_drop_pct,
         "route_parent_changes": total_parent_changes,
-        # E_sucesso
+        # Contadores fisicos do RDC (5 sensores), separados dos status de callback MAC
+        **{f"rdc_{k}": rdc_totals[k] for k in RDC_KEYS},
+        "final_snapshots_sensors": sum(1 for n in sensor_ids if n in node_final),
+        "final_snapshot_sink": 1 if 1 in node_final else 0,
+        # Modelo complementar: energia ajustada a duracao acustica do quadro (7 kbps)
+        "acoustic_43B_sensors_J": acoustic_sensors["43B"] / 1000.0,
+        "acoustic_24B_sensors_J": acoustic_sensors["24B"] / 1000.0,
+        "acoustic_43B_tx_sensors_J": acoustic_tx_sensors["43B"] / 1000.0,
+        "acoustic_24B_tx_sensors_J": acoustic_tx_sensors["24B"] / 1000.0,
+        "acoustic_43B_6nodes_J": (acoustic_sensors["43B"] / 1000.0) + (sink_stats["acoustic_43B_energy_J"] if sink_stats else 0.0),
+        "acoustic_24B_6nodes_J": (acoustic_sensors["24B"] / 1000.0) + (sink_stats["acoustic_24B_energy_J"] if sink_stats else 0.0),
+        # E_sucesso: E_sucesso,5sens = E_5sens / N_RX ; E_sucesso,6nos = (E_5sens + E_Sink) / N_RX
+        "e_sucesso_5sens_mJ": e_sucesso_total_mJ,
+        "e_sucesso_6nos_mJ": e_sucesso_com_sink_mJ,
         "e_sucesso_dinamico_mJ": e_sucesso_dinamico_mJ,
         "e_sucesso_por_salto_mJ": e_sucesso_por_salto_mJ,
         "e_sucesso_total_mJ": e_sucesso_total_mJ,
@@ -675,6 +783,12 @@ def aggregate_runs(runs):
         "s2c_standby_sensors_mJ", "s2c_listen_sensors_mJ",
         "s2c_standby_esuc_J", "s2c_listen_esuc_J",
         "savings_s2c_standby_pct", "savings_s2c_listen_pct",
+        "rdc_phy_tx", "rdc_rdc_sent", "rdc_rdc_blk", "rdc_cca_busy", "rdc_air_noack", "rdc_phy_rx",
+        "final_snapshots_sensors", "final_snapshot_sink",
+        "acoustic_43B_sensors_J", "acoustic_24B_sensors_J",
+        "acoustic_43B_tx_sensors_J", "acoustic_24B_tx_sensors_J",
+        "acoustic_43B_6nodes_J", "acoustic_24B_6nodes_J",
+        "e_sucesso_5sens_mJ", "e_sucesso_6nos_mJ",
     ]
     agg = {
         "n_runs": n_runs,
@@ -711,6 +825,8 @@ def aggregate_runs(runs):
             "duty_tx_pct", "duty_rx_pct", "duty_sleep_pct",
             "mac_req", "mac_att", "mac_ok", "mac_noack", "mac_col", "mac_rex", "mac_drop",
             "s2c_standby_power_W", "s2c_listen_power_W",
+            "acoustic_43B_energy_J", "acoustic_24B_energy_J",
+            "rdc_phy_tx", "rdc_rdc_sent", "rdc_rdc_blk", "rdc_cca_busy", "rdc_air_noack", "rdc_phy_rx",
         ]:
             m, sd = mean_sd([s[sk] for s in sink_runs])
             agg["sink"][sk] = m
@@ -732,6 +848,8 @@ def aggregate_runs(runs):
             "parent_changes",
             "e_sucesso_mJ", "e_sucesso_dinamico_mJ",
             "s2c_standby_power_W", "s2c_listen_power_W",
+            "acoustic_43B_energy_J", "acoustic_24B_energy_J",
+            "rdc_phy_tx", "rdc_rdc_sent", "rdc_rdc_blk", "rdc_cca_busy", "rdc_air_noack", "rdc_phy_rx",
         ]:
             m, sd = mean_sd([x[nk] for x in n_runs_node])
             nd[nk] = m
@@ -741,163 +859,159 @@ def aggregate_runs(runs):
     return agg
 
 
-def compute_pure_aloha_7kbps_model(avg_hops=1.80, n_sensors=5):
+def compute_pure_aloha_7kbps_model(avg_hops=1.80, n_sensors=5, l2_att_per_pkt=None):
     """
-    Modelo analitico complementar da janela de vulnerabilidade do Pure ALOHA
-    comparando a taxa emulada do CC2420 (250 kbps) com o enlace acustico real
-    do LinkQuest UWM1000 (7 kbps, payload de 24 B + propagacao acustica).
+    Modelo analitico canonico de vulnerabilidade do Pure ALOHA (janela 2T):
+        G = lambda * T,   P_sem_col = exp(-2G),   P_col = 1 - exp(-2G)
+    (S = G e^{-2G}, pico S_max = 1/(2e) = 18,39% em G = 0,5).
 
-    Em Pure ALOHA, a probabilidade de ausencia de colisao em um dominio de
-    colisao compartilhado com trafego agregado Poisson de taxa lambda_link eh:
-        P_succ = exp(-2 * G),  onde G = lambda_link * T_frame
-    e o throughput normalizado eh S = G * exp(-2 * G) (pico S_max = 1/(2e) = 18,39% em G = 0,5).
-    Em meio acustico com atraso de propagacao nao desprezivel tau_p, a janela
-    efetiva de vulnerabilidade expande-se para 2 * (T_frame + tau_p).
+    Compara de forma simetrica (mesmo tamanho de quadro nas duas taxas):
+      - 24 B (payload):        0,768 ms @ 250 kbps  vs. 27,43 ms @ 7 kbps
+      - 43 B (quadro ContikiMAC/framer): 1,376 ms @ 250 kbps vs. 49,14 ms @ 7 kbps
+    Carga: lambda_0 = (N_sens / intervalo) * saltos_medios (carga inicial ofertada,
+    sem retransmissoes) e, opcionalmente, lambda_eff = (N_sens / intervalo) *
+    (tentativas L2 medidas por pacote originado), que inclui saltos e retransmissoes.
+
+    Hipoteses simplificadoras (explicitadas no artigo):
+      (i)  dominio de colisao unico compartilhado pelos 6 nos (sem terminal escondido
+           nem captura); (ii) chegadas aproximadas por Poisson (o trafego real e
+           periodico com jitter de ate 0,5 s); (iii) beacons do Rime Collect e ACKs
+           nao sao contabilizados em lambda. Nao se soma tau_p a janela: a forma
+           canonica 2T e mantida; o atraso de propagacao (16,07 ms) apenas desloca
+           a janela no tempo para cada par de nos.
     """
-    t_cc2420_s = CC2420_FRAME_TX_MS / 1000.0            # 1.376 ms (quadro 43 B @ 250 kbps)
-    t_uwm_payload_s = UWM1000_SERIALIZATION_MS / 1000.0  # 27.43 ms (24 B @ 7 kbps)
-    t_uwm_frame_s = (CC2420_MIN_FRAME_BYTES * 8 / UWM1000_PAYLOAD_BPS)  # 49.14 ms (43 B @ 7 kbps)
-    tau_prop_s = WATER_PROP_DELAY_MS / 1000.0           # 16.07 ms (24.1 m / 1500 m/s)
+    t250 = {"24B": CC2420_PAYLOAD_TX_MS / 1000.0, "43B": CC2420_FRAME_TX_MS / 1000.0}
+    t7k = {"24B": UWM1000_SERIALIZATION_MS / 1000.0, "43B": ACOUSTIC_FRAME_MS["43B"] / 1000.0}
+
+    def pcol(g):
+        return (1.0 - math.exp(-2.0 * g)) * 100.0
 
     rows = []
     for sec in [1, 2, 4, 8, 30]:
-        # Taxa nominal de transmissoes L2 por segundo na rede multi-hop (sem contar retransmissoes)
-        lam_nominal = (n_sensors / float(sec)) * avg_hops
-        # Com fator de retransmissoes basico de 1.3x (conservador) e nominal (1.0x)
-        g_250 = lam_nominal * t_cc2420_s
-        g_7k_pay = lam_nominal * t_uwm_payload_s
-        g_7k_frm = lam_nominal * t_uwm_frame_s
-        g_7k_eff = lam_nominal * (t_uwm_payload_s + tau_prop_s)
-
-        # Probabilidade de sucesso em 1 tentativa (1 salto) e em 1.8 saltos
-        p1_250 = math.exp(-2.0 * g_250) * 100.0
-        p1_7k_pay = math.exp(-2.0 * g_7k_pay) * 100.0
-        p1_7k_frm = math.exp(-2.0 * g_7k_frm) * 100.0
-        p1_7k_eff = math.exp(-2.0 * g_7k_eff) * 100.0
-
-        rows.append({
-            "sec": sec,
-            "lam_link_hz": lam_nominal,
-            "G_250kbps": g_250,
-            "G_7kbps_payload": g_7k_pay,
-            "G_7kbps_frame": g_7k_frm,
-            "G_7kbps_plus_prop": g_7k_eff,
-            "P_no_col_250kbps_pct": p1_250,
-            "P_no_col_7kbps_payload_pct": p1_7k_pay,
-            "P_no_col_7kbps_frame_pct": p1_7k_frm,
-            "P_no_col_7kbps_plus_prop_pct": p1_7k_eff,
-            "P_col_250kbps_pct": 100.0 - p1_250,
-            "P_col_7kbps_payload_pct": 100.0 - p1_7k_pay,
-            "P_col_7kbps_plus_prop_pct": 100.0 - p1_7k_eff,
-        })
+        lam0 = (n_sensors / float(sec)) * avg_hops
+        row = {"sec": sec, "lam0_hz": lam0, "lam_link_hz": lam0}
+        for fk in ("24B", "43B"):
+            g250 = lam0 * t250[fk]
+            g7k = lam0 * t7k[fk]
+            row[f"G0_250_{fk}"] = g250
+            row[f"G0_7k_{fk}"] = g7k
+            row[f"Pcol0_250_{fk}_pct"] = pcol(g250)
+            row[f"Pcol0_7k_{fk}_pct"] = pcol(g7k)
+        if l2_att_per_pkt and sec in l2_att_per_pkt:
+            lam_eff = (n_sensors / float(sec)) * l2_att_per_pkt[sec]
+            row["lam_eff_hz"] = lam_eff
+            row["Geff_250_43B"] = lam_eff * t250["43B"]
+            row["Geff_7k_43B"] = lam_eff * t7k["43B"]
+            row["Pcol_eff_250_43B_pct"] = pcol(row["Geff_250_43B"])
+            row["Pcol_eff_7k_43B_pct"] = pcol(row["Geff_7k_43B"])
+        rows.append(row)
     return {
-        "scale_factor_payload": UWM1000_SERIALIZATION_MS / CC2420_PAYLOAD_TX_MS,
-        "scale_factor_frame": (t_uwm_frame_s / t_cc2420_s),
+        "scale_factor": CC2420_PHY_BPS / UWM1000_PAYLOAD_BPS,
         "t_cc2420_payload_ms": CC2420_PAYLOAD_TX_MS,
         "t_cc2420_frame_ms": CC2420_FRAME_TX_MS,
         "t_uwm_payload_ms": UWM1000_SERIALIZATION_MS,
-        "t_uwm_frame_ms": t_uwm_frame_s * 1000.0,
+        "t_uwm_frame_ms": ACOUSTIC_FRAME_MS["43B"],
         "tau_prop_ms": WATER_PROP_DELAY_MS,
+        "avg_hops": avg_hops,
         "intervals": rows,
     }
 
 
+def _bg_and_marginal(metrics, node_id=None, lo=30, hi=8):
+    """
+    Decompoe a potencia medida em potencia de fundo do RDC (sem trafego de dados)
+    mais custo marginal por pacote originado, usando os dois regimes sem congestao
+    (30 s e 8 s, ambos com PDR = 100% em B):
+        P(I) = P_bg + r(I) * e_marg,   onde r(I) = N_tx(I) / T(I)  [pkt/s].
+    Assim a energia de comunicacao e contada uma unica vez na projecao diaria.
+    Retorna (P_bg [mW], e_marg [mJ/pkt originado na rede]).
+    """
+    a, b = metrics[lo], metrics[hi]
+
+    def power_mW(m):
+        if node_id is None:
+            return m["mean_network_power_mW"]
+        return m["nodes"][node_id]["power_mW"]
+
+    r_a = a["total_tx"] / a["window_sec"]
+    r_b = b["total_tx"] / b["window_sec"]
+    dr = r_b - r_a
+    e_marg = max(0.0, (power_mW(b) - power_mW(a)) / dr) if dr > 0 else 0.0
+    p_bg = max(0.0, power_mW(a) - r_a * e_marg)
+    return p_bg, e_marg
+
+
 def compute_hours_projection(metrics_csma, metrics_aloha_on=None, metrics_aloha_rdc=None):
     """
-    Projecao analitico-empirica em escala de horas (1h, 2h, 4h, 8h) com bateria
-    LiFePO4 12 V 10 Ah (432 kJ nominal; 80% DoD = 345,6 kJ utilizavel por no),
-    incluindo no medio, no gargalo (N4) e contraste com ALOHA Always-On / RDC.
+    Projecao teorica em escala de horas (intervalos de 1 h, 2 h, 4 h, 8 h) com
+    bateria LiFePO4 12 V / 10 Ah (432 kJ nominal; DoD 80% = 345,6 kJ por no).
+
+    Sem dupla contagem: E_dia = E_repouso/fundo + E_comunicacao, onde
+      - E_fundo = P_bg,RDC * t_ativo (RDC ligado sem trafego de dados; inclui MCU),
+      - E_repouso = P_sleep * (86400 - t_ativo) (modem em sleep 8 mW + MCU LPM),
+      - E_comunicacao = N_pkts/dia * e_marg (custo marginal medido, inclui MCU,
+        TX, RX e relays), contado uma unica vez.
+    No regime ocioso (r -> 0), todos os sensores compartilham o mesmo piso de fundo
+    P_bg,no = P_bg,5sens / 5, enquanto o no gargalo N4 acumula maior custo marginal
+    de encaminhamento (e_marg,N4 > e_marg,5sens / 5).
+    Hipotese: janela ativa de 10 s por ciclo para o cenario com sleep programado.
     """
-    ref = metrics_csma.get(30) or metrics_csma.get(8) or list(metrics_csma.values())[-1]
-
-    e_dyn_pkt_mJ = ref["e_sucesso_dinamico_mJ"]
-    p_rdc_on_5nodes_mW = ref["mean_network_power_mW"]
-    p_n4_rdc_mW = ref["nodes"]["5"]["power_mW"]
-    n4_ratio = p_n4_rdc_mW / max(1e-9, p_rdc_on_5nodes_mW / 5.0)
-    lat_base_ms = ref["mean_latency_ms"]
-    pdr_base_pct = min(99.5, max(96.0, ref["pdr_percent"]))
-
-    # Potencias medias em 30s para ALOHA Always-On e ALOHA-RDC (por no medio)
-    p_aloha_on_node_mW = (
-        metrics_aloha_on[30]["mean_node_power_W"] * 1000.0
-        if (metrics_aloha_on and 30 in metrics_aloha_on)
-        else MODEM_PROFILES_MW["UWM1000"]["rx"]
-    )
-    p_aloha_rdc_node_mW = (
-        metrics_aloha_rdc[30]["mean_node_power_W"] * 1000.0
-        if (metrics_aloha_rdc and 30 in metrics_aloha_rdc)
-        else 85.0
-    )
-
     P_SLEEP_NODE_MW = MODEM_PROFILES_MW["UWM1000"]["sleep"] + MODEM_PROFILES_MW["UWM1000"]["mcu_lpm"]
-    P_SLEEP_5NODES_MW = 5.0 * P_SLEEP_NODE_MW
     ACTIVE_WINDOW_PER_CYCLE_S = 10.0
-    BATTERY_NOMINAL_J = 12.0 * 10.0 * 3600.0  # 432,000 J (100% DoD)
-    BATTERY_DOD80_J = 0.80 * BATTERY_NOMINAL_J  # 345,600 J (80% DoD)
+    BATTERY_NOMINAL_J = 12.0 * 10.0 * 3600.0
+    BATTERY_DOD80_J = 0.80 * BATTERY_NOMINAL_J
+
+    pbg_net, em_net = _bg_and_marginal(metrics_csma)          # 5 sensores
+    pbg_node = pbg_net / 5.0                                  # piso ocioso uniforme por no (r -> 0)
+    _, em_n4 = _bg_and_marginal(metrics_csma, "5")            # custo marginal de encaminhamento em N4
+    pbg_n4 = pbg_node
+    pbg_on, em_on = _bg_and_marginal(metrics_aloha_on) if metrics_aloha_on else (5 * MODEM_PROFILES_MW["UWM1000"]["rx"], 0.0)
+    pbg_rdc, em_rdc = _bg_and_marginal(metrics_aloha_rdc) if metrics_aloha_rdc else (5 * 89.8, 0.0)
+    ref = metrics_csma.get(30) or metrics_csma[8]
 
     hours_data = []
     for h in [1, 2, 4, 8]:
-        cycles_per_day = 24.0 / h
-        pkts_tx_day = int(5 * cycles_per_day)
-        pkts_rx_day = pkts_tx_day * (pdr_base_pct / 100.0)
+        cycles = 24.0 / h
+        pkts_tx_day = int(5 * cycles)
+        t_act = cycles * ACTIVE_WINDOW_PER_CYCLE_S
+        t_slp = 86400.0 - t_act
 
-        # CSMA + ContikiMAC 24h (sem sleep programado)
-        e_day_rdc_on_J = (p_rdc_on_5nodes_mW * 86400.0 + pkts_rx_day * e_dyn_pkt_mJ) / 1000.0
-        days_bat_rdc_on = BATTERY_NOMINAL_J / (e_day_rdc_on_J / 5.0)
-        days_bat_rdc_on_dod80 = BATTERY_DOD80_J / (e_day_rdc_on_J / 5.0)
-        days_n4_rdc_on_dod80 = BATTERY_DOD80_J / ((p_n4_rdc_mW * 86400.0) / 1000.0)
+        # CSMA + ContikiMAC ligado 24 h
+        e_rdc_on_net_J = (pbg_net * 86400.0 + pkts_tx_day * em_net) / 1000.0
+        e_rdc_on_n4_J = (pbg_n4 * 86400.0 + pkts_tx_day * em_n4) / 1000.0
+        # CSMA + sleep programado (10 s ativos por ciclo)
+        e_sleep_net_J = (5 * P_SLEEP_NODE_MW * t_slp + pbg_net * t_act + pkts_tx_day * em_net) / 1000.0
+        e_sleep_n4_J = (P_SLEEP_NODE_MW * t_slp + pbg_n4 * t_act + pkts_tx_day * em_n4) / 1000.0
+        # ALOHA (radio sem sleep programado, 24 h)
+        e_aloha_on_J = (pbg_on * 86400.0 + pkts_tx_day * em_on) / 1000.0
+        e_aloha_rdc_J = (pbg_rdc * 86400.0 + pkts_tx_day * em_rdc) / 1000.0
 
-        # CSMA + Sleep programado (8 mW entre ciclos de 10 s ativos)
-        active_time_day_s = cycles_per_day * ACTIVE_WINDOW_PER_CYCLE_S
-        sleep_time_day_s = 86400.0 - active_time_day_s
-        e_day_sleep_J = (
-            P_SLEEP_5NODES_MW * sleep_time_day_s
-            + p_rdc_on_5nodes_mW * active_time_day_s
-            + pkts_rx_day * e_dyn_pkt_mJ
-        ) / 1000.0
-        e_day_n4_sleep_J = (
-            P_SLEEP_NODE_MW * sleep_time_day_s
-            + p_n4_rdc_mW * active_time_day_s
-            + (pkts_rx_day * e_dyn_pkt_mJ / 5.0) * n4_ratio
-        ) / 1000.0
-
-        days_bat_sleep = BATTERY_NOMINAL_J / (e_day_sleep_J / 5.0)
-        days_bat_sleep_dod80 = BATTERY_DOD80_J / (e_day_sleep_J / 5.0)
-        days_n4_sleep_dod80 = BATTERY_DOD80_J / e_day_n4_sleep_J
-
-        # ALOHA Always-On (24h continuo, RX = 0.75 W)
-        e_day_aloha_on_5nodes_J = (5.0 * p_aloha_on_node_mW * 86400.0) / 1000.0
-        days_aloha_on_dod80 = BATTERY_DOD80_J / (e_day_aloha_on_5nodes_J / 5.0)
-
-        # ALOHA-RDC 10% (24h continuo)
-        e_day_aloha_rdc_5nodes_J = (5.0 * p_aloha_rdc_node_mW * 86400.0) / 1000.0
-        days_aloha_rdc_dod80 = BATTERY_DOD80_J / (e_day_aloha_rdc_5nodes_J / 5.0)
-
+        days_sleep = BATTERY_DOD80_J / (e_sleep_net_J / 5.0)
         hours_data.append({
             "h": h,
             "label": f"{h}h",
             "pkts_tx_day": pkts_tx_day,
-            "pkts_rx_day": pkts_rx_day,
-            "pdr_pct": pdr_base_pct,
-            "lat_ms": lat_base_ms,
-            "e_dyn_pkt_mJ": e_dyn_pkt_mJ,
-            "e_day_rdc_on_J": e_day_rdc_on_J,
-            "e_day_sleep_J": e_day_sleep_J,
-            "e_day_aloha_on_J": e_day_aloha_on_5nodes_J,
-            "e_day_aloha_rdc_J": e_day_aloha_rdc_5nodes_J,
-            "days_bat_rdc_on": days_bat_rdc_on,
-            "days_bat_rdc_on_dod80": days_bat_rdc_on_dod80,
-            "days_n4_rdc_on_dod80": days_n4_rdc_on_dod80,
-            "days_bat_sleep": days_bat_sleep,
-            "days_bat_sleep_dod80": days_bat_sleep_dod80,
-            "days_n4_sleep_dod80": days_n4_sleep_dod80,
-            "months_bat_sleep": days_bat_sleep / 30.44,
-            "months_bat_sleep_dod80": days_bat_sleep_dod80 / 30.44,
-            "months_n4_sleep_dod80": days_n4_sleep_dod80 / 30.44,
-            "days_aloha_on_dod80": days_aloha_on_dod80,
-            "days_aloha_rdc_dod80": days_aloha_rdc_dod80,
+            "lat_ms": ref["mean_latency_ms"],
+            "p_bg_5sens_mW": pbg_net,
+            "e_marg_pkt_mJ": em_net,
+            "p_bg_n4_mW": pbg_n4,
+            "e_marg_n4_mJ": em_n4,
+            "e_day_rdc_on_J": e_rdc_on_net_J,
+            "e_day_sleep_J": e_sleep_net_J,
+            "e_day_comm_J": pkts_tx_day * em_net / 1000.0,
+            "e_day_aloha_on_J": e_aloha_on_J,
+            "e_day_aloha_rdc_J": e_aloha_rdc_J,
+            "days_bat_rdc_on_dod80": BATTERY_DOD80_J / (e_rdc_on_net_J / 5.0),
+            "days_n4_rdc_on_dod80": BATTERY_DOD80_J / e_rdc_on_n4_J,
+            "days_bat_sleep_dod80": days_sleep,
+            "days_n4_sleep_dod80": BATTERY_DOD80_J / e_sleep_n4_J,
+            "months_bat_sleep_dod80": days_sleep / 30.44,
+            "months_n4_sleep_dod80": (BATTERY_DOD80_J / e_sleep_n4_J) / 30.44,
+            "days_aloha_on_dod80": BATTERY_DOD80_J / (e_aloha_on_J / 5.0),
+            "days_aloha_rdc_dod80": BATTERY_DOD80_J / (e_aloha_rdc_J / 5.0),
         })
     return hours_data
+
 
 
 if __name__ == "__main__":
