@@ -145,10 +145,10 @@
       \begin{alertblock}{Auditoria e Rigor Experimental}
         {\footnotesize
         \begin{enumerate}\setlength{\itemsep}{2pt}
-          \item \textbf{\texttt{aloha.c} corrigido:} ramo \texttt{MAC\_TX\_COLLISION} tratado; \texttt{STXON} sem CCA validado por \texttt{hw\_cca=0} e \texttt{cca\_busy=0}.
-          \item \textbf{PRNG por semente:} \texttt{SIM\_SEED} no firmware + \texttt{xorshift32} desacoplado p/ sensores.
-          \item \textbf{Snapshots \texttt{[FINAL]}:} fim de TX em $T-6$~s e leitura em $T-3$~s (sem truncamento).
-          \item \textbf{120/120 logs íntegros} + ajuste 7~kbps.
+          \item \textbf{\texttt{aloha.c} corrigido:} \texttt{MAC\_TX\_COLLISION} tratado; \texttt{STXON} validado por \texttt{hw\_cca=0} e \texttt{cca\_busy=0}.
+          \item \textbf{Contadores físicos harmonizados:} $\texttt{phy\_calls}=\texttt{phy\_ok}+\texttt{phy\_err}$ e $\texttt{phy\_rx}\ge\texttt{mac\_rx}$ nos 4 RDCs.
+          \item \textbf{PRNG + \texttt{[FINAL]}:} \texttt{SIM\_SEED} no firmware e \textit{snapshots} em $T-3$~s.
+          \item \textbf{120/120 logs íntegros} + sensibilidade 7~kbps.
         \end{enumerate}}
       \end{alertblock}
     \end{column}
@@ -165,17 +165,17 @@
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.32\textwidth}
       \begin{block}{\footnotesize Hardware: A $\times$ B (+23,2$\times$)}
-        {\scriptsize Em 8~s ($E_{\text{rede}}$), modelar o UWM1000 eleva o consumo de \textbf{2,60~J} (\textbf{A}) para \textbf{60,38~J} (\textbf{B}); em 30~s, de 2,47 para 62,44~J (\textbf{25,3$\times$}).}
+        {\scriptsize Em 8~s ($E_{\text{rede}}$), modelar o UWM1000 eleva o consumo de \textbf{2,51~J} (\textbf{A}) para \textbf{58,17~J} (\textbf{B}); em 30~s, de 2,56 para 64,39~J (\textbf{25,1$\times$}).}
       \end{block}
     \end{column}
     \begin{column}{0.33\textwidth}
       \begin{alertblock}{\footnotesize Explosão Always-On (C2 / B\_ON)}
-        {\scriptsize Com RX contínuo a 0,75~W, \textbf{C2} gasta \textbf{551,1~J} em 8~s (\textbf{9,1$\times$ B}) e \textbf{1496,4~J} em 30~s (\textbf{24,0$\times$ B}); \textbf{B\_ON} gasta 549,3 / 1494,2~J.}
+        {\scriptsize Com RX contínuo a 0,75~W, \textbf{C2} gasta \textbf{551,1~J} em 8~s (\textbf{9,5$\times$ B}) e \textbf{1496,8~J} em 30~s (\textbf{23,2$\times$ B}); \textbf{B\_ON} gasta 549,5 / 1494,5~J.}
       \end{alertblock}
     \end{column}
     \begin{column}{0.32\textwidth}
-      \begin{block}{\footnotesize ALOHA-RDC e Ajuste 7 kbps}
-        {\scriptsize \textbf{C1} gasta \textbf{67,6~J} (8~s) e \textbf{178,9~J} (30~s, \textbf{2,87$\times$ B}). Ajustado a quadros de 43~B @ 7~kbps, \textbf{C1} sobe a \textbf{115,2~J} (\textbf{1,67$\times$ B}) e \textbf{289,9~J} (\textbf{4,17$\times$ B})!}
+      \begin{block}{\footnotesize ALOHA-RDC e Sensib. 7 kbps}
+        {\scriptsize \textbf{C1} gasta \textbf{67,7~J} (8~s) e \textbf{178,7~J} (30~s, \textbf{2,77$\times$ B}). Na sensibilidade a 7~kbps (43~B), \textbf{C1} sobe a \textbf{116,4~J} (\textbf{1,73$\times$ B}) e \textbf{292,2~J} (\textbf{4,15$\times$ B})!}
       \end{block}
     \end{column}
   \end{columns}
@@ -191,12 +191,12 @@
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.49\textwidth}
       \begin{block}{\footnotesize Rampa Temporal $E(t)$ (6 Nós em 8 s)}
-        {\scriptsize \textbf{C2 (ALOHA-On)} acumula energia a taxa fixa de \textbf{4,52~W} ($>9\times$ a rampa de \textbf{0,50~W} em \textbf{B} e $215\times$ a de \textbf{A}), independentemente do tráfego útil transmitido.}
+        {\scriptsize \textbf{C2 (ALOHA-On)} acumula energia a taxa fixa de \textbf{4,52~W} ($>9\times$ a rampa de \textbf{0,48~W} em \textbf{B} e $215\times$ a de \textbf{A}), independentemente do tráfego útil transmitido.}
       \end{block}
     \end{column}
     \begin{column}{0.49\textwidth}
       \begin{alertblock}{\footnotesize Efeito Funil (B) vs. Piso Plano Extremo (C2)}
-        {\scriptsize Em \textbf{B}, os \textit{relays} \textbf{N4} (11,8~J) e \textbf{N5} (11,6~J) gastam \textbf{2,73$\times$} mais que o nó folha \textbf{N1} (4,3~J). Em \textbf{C2}, a escuta nivela \textbf{todos os nós} no pior patamar ($\sim 91{,}8$~J cada).}
+        {\scriptsize Em \textbf{B}, os \textit{relays} \textbf{N4} (11,4~J) e \textbf{N5} (11,1~J) gastam \textbf{2,66$\times$} mais que o nó folha \textbf{N1} (4,3~J). Em \textbf{C2}, a escuta nivela \textbf{todos os nós} no pior patamar ($\sim 91{,}8$~J cada).}
       \end{alertblock}
     \end{column}
   \end{columns}
@@ -213,15 +213,15 @@
     \end{column}
     \begin{column}{0.34\textwidth}
       \begin{alertblock}{\footnotesize Colapso do ALOHA-RDC (C1)}
-        {\scriptsize Sem \textit{strobe}, a surdez do receptor derruba PDR para \textbf{10,1\%} em 8~s (\textbf{0\%} em N1!), $J_{\text{PDR}} = 0{,}505$ e latência de \textbf{45~s}.}
+        {\scriptsize Sem \textit{strobe}, a surdez do receptor derruba PDR para \textbf{12,3\%} em 8~s (\textbf{0\%} em N1!), $J_{\text{PDR}} = 0{,}421$ e latência de \textbf{43~s}.}
       \end{alertblock}
       \vspace{0.25em}
       \begin{block}{\footnotesize Isolamento CCA (B\_ON vs. C2)}
-        {\scriptsize Em 4~s e 8~s, \textbf{B\_ON} entrega \textbf{100\%} em 285--327~ms; \textbf{C2} cai a 96,0--98,1\% com latência \textbf{6,3--8,6$\times$ maior} e alta variância.}
+        {\scriptsize Em 4--30~s, \textbf{B\_ON} entrega \textbf{100\%} em 261--346~ms; \textbf{C2} tem perdas residuais e latência \textbf{1,9--2,9$\times$ maior}. Em 1~s, \textbf{C2} derruba N2 a 24,4\%.}
       \end{block}
       \vspace{0.25em}
       \begin{block}{\footnotesize Melhor Compromisso: B (8 s)}
-        {\scriptsize \textbf{100,0\% PDR}, $J_{\text{PDR}} = \mathbf{1{,}000}$, 1382~ms e \textbf{9,1$\times$ menos energia} que \textit{Always-On}.}
+        {\scriptsize \textbf{100,0\% PDR}, $J_{\text{PDR}} = \mathbf{1{,}000}$, 1307~ms e \textbf{9,5$\times$ menos energia} que \textit{Always-On}.}
       \end{block}
     \end{column}
   \end{columns}
@@ -230,19 +230,19 @@
 % =============================================================================
 % SLIDE 7: DIAGNOSTICO L2 MAC/RDC E MODELO CANONICO 7 KBPS
 % =============================================================================
-\begin{frame}{Diagnóstico MAC/RDC Separado e Modelo Canônico $2T$ a 7 kbps}
+\begin{frame}{Contadores Físicos Harmonizados e Modelo Canônico $2T$ a 7 kbps}
   \centering
   \includegraphics[height=0.56\textheight,keepaspectratio]{04_camada_mac_retransmissoes_e_escala_7kbps.pdf}
   \vspace{0.2em}
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.49\textwidth}
-      \begin{block}{\footnotesize Eventos Físicos RDC vs. MAC (5 Sensores)}
-        {\scriptsize \texttt{cca\_busy=0} em \textbf{C1}/\textbf{C2} confirma CCA desligado. \textbf{C1} exige \textbf{68,5 tent. L2/pkt} em 8~s; \textbf{C2} eleva \texttt{air\_noack} ($2{,}57\times$) e trocas \texttt{\#L} (\textbf{1,4--3,4 vs. 0,0} em \textbf{B}/\textbf{B\_ON}).}
+      \begin{block}{\footnotesize Eventos Físicos Harmonizados (5 Sensores)}
+        {\scriptsize \texttt{cca\_busy=0} e \texttt{phy\_err=0} em \textbf{C1}/\textbf{C2}. \textbf{C1} exige \textbf{56,4 tent. L2/pkt} (8~s); \textbf{C2} separa \texttt{rdc\_blk} (63 em 1~s) de \texttt{air\_noack} e gera \textbf{1,8--3,8 trocas \texttt{\#L}} vs. \textbf{0,0} no CSMA.}
       \end{block}
     \end{column}
     \begin{column}{0.49\textwidth}
       \begin{alertblock}{\footnotesize Modelo Canônico $2T$ ($P_{\text{col}} = 1 - e^{-2\lambda T}$)}
-        {\scriptsize Mesmo quadro de 43~B em 1~s: $P_{\text{col}}$ salta de \textbf{2,45\%} (250~kbps) para \textbf{58,7\%} (7~kbps, $\lambda_0$) e \textbf{68,1\%} (carga efetiva $\lambda_{\text{eff}}$); para 24~B: $1{,}37\% \to \mathbf{39{,}0\%}$.}
+        {\scriptsize Hipótese de 43~B em 1~s: $P_{\text{col}}$ sobe de \textbf{2,45\%} (250~kbps) para \textbf{58,7\%} (7~kbps, $\lambda_0$) e \textbf{67,6\%} sob carga irradiada no ar ($\lambda_{\text{ar}}$, via \texttt{rdc\_sent}); 24~B: $1{,}37\% \to \mathbf{39{,}0\%}$.}
       \end{alertblock}
     \end{column}
   \end{columns}
@@ -258,17 +258,17 @@
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.32\textwidth}
       \begin{block}{\footnotesize Por que $E_{\text{suc}}$ dispara em C1 e C2?}
-        {\scriptsize Em \textbf{C1}, o denominador $N_{\text{RX}}$ colapsa (\textbf{7,0--8,2~J/pkt}); em \textbf{C2}, o numerador $E_{\text{5sens}}$ explode (até \textbf{22,8~J/pkt} em 30~s).}
+        {\scriptsize Em \textbf{C1}, o denominador $N_{\text{RX}}$ colapsa (\textbf{6,0--8,0~J/pkt}); em \textbf{C2}, o numerador $E_{\text{5sens}}$ explode (até \textbf{22,8~J/pkt} em 30~s).}
       \end{block}
     \end{column}
     \begin{column}{0.33\textwidth}
       \begin{alertblock}{\footnotesize Ótimo por Salto em B (8 s)}
-        {\scriptsize Normalizando pelo trabalho multi-hop, \textbf{B em 8~s} alcança \textbf{279,9 $\pm$ 11,7~mJ/salto} ($E_{\text{suc,5sens}} = 566{,}6$~mJ/pkt) com 100\% PDR.}
+        {\scriptsize Normalizando pelo trabalho multi-hop, \textbf{B em 8~s} alcança \textbf{267,5 $\pm$ 19,5~mJ/salto} ($E_{\text{suc,5sens}} = 544{,}4$~mJ/pkt) com 100\% PDR.}
       \end{alertblock}
     \end{column}
     \begin{column}{0.32\textwidth}
       \begin{block}{\footnotesize Escala Pareada A vs. B}
-        {\scriptsize Sem modelar o hardware acústico (\textbf{A}), $E_{\text{suc,5sens}}$ fica em 16,1--32,7~mJ/pkt vs. \textbf{360--842~mJ/pkt} em \textbf{B} ($\sim 23\times$ maior).}
+        {\scriptsize Sem modelar o hardware acústico (\textbf{A}), $E_{\text{suc,5sens}}$ fica em 16,3--34,0~mJ/pkt vs. \textbf{363--872~mJ/pkt} em \textbf{B} ($\sim 23\times$ maior).}
       \end{block}
     \end{column}
   \end{columns}
@@ -284,12 +284,12 @@
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.49\textwidth}
       \begin{block}{\footnotesize Efeito Isolado de Canal + Multi-Hop (REF $\times$ A)}
-        {\scriptsize Passar do enlace aéreo direto de 1~salto (\textbf{REF}: 1,31~J em 8~s) para a topologia \textit{multi-hop} mantendo perfil Z1 (\textbf{A}: 2,60~J) eleva $E_{\text{rede}}$ em \textbf{1,99$\times$}.}
+        {\scriptsize Passar do enlace aéreo direto de 1~salto (\textbf{REF}: 1,37~J em 8~s) para a topologia \textit{multi-hop} mantendo perfil Z1 (\textbf{A}: 2,51~J) eleva $E_{\text{rede}}$ em \textbf{1,83$\times$}.}
       \end{block}
     \end{column}
     \begin{column}{0.49\textwidth}
       \begin{alertblock}{\footnotesize Efeito Dominante do Hardware Acústico (A $\times$ B)}
-        {\scriptsize Substituir o perfil elétrico do Z1 pelo UWM1000 (\textbf{B}: 60,38~J, PDR idêntica) adiciona \textbf{23,2$\times$}, totalizando \textbf{46,1$\times$} em $E_{\text{rede}}$ (\textbf{50,9$\times$} em $E_{\text{5sens}}$).}
+        {\scriptsize Substituir o perfil elétrico do Z1 pelo UWM1000 (\textbf{B}: 58,17~J, PDR idêntica) adiciona \textbf{23,2$\times$}, totalizando \textbf{42,3$\times$} em $E_{\text{rede}}$ (\textbf{45,5$\times$} em $E_{\text{5sens}}$).}
       \end{alertblock}
     \end{column}
   \end{columns}
@@ -305,12 +305,12 @@
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.49\textwidth}
       \begin{block}{\footnotesize Economia Contrafactual em $E_{\text{5sens}}$ (Mesmos Traços)}
-        {\scriptsize Sobre os mesmos traços \texttt{energest}, o UWM1000 reduz $E_{\text{5sens}}$ em \textbf{38,2\%--55,4\%} vs. S2C \textit{Standby} (5,5~W / 2,5~mW) e \textbf{68,1\%--84,9\%} vs. S2C \textit{Listen} (145~mW): \textbf{46,3~J} vs. 307,5~J em 30~s.}
+        {\scriptsize Sobre os mesmos traços \texttt{energest}, o UWM1000 reduz $E_{\text{5sens}}$ em \textbf{39,1\%--55,4\%} vs. S2C \textit{Standby} (5,5~W / 2,5~mW) e \textbf{68,0\%--84,6\%} vs. S2C \textit{Listen} (145~mW): \textbf{47,8~J} vs. 310,9~J em 30~s.}
       \end{block}
     \end{column}
     \begin{column}{0.49\textwidth}
       \begin{alertblock}{\footnotesize Contexto dos Dados Publicados (30 s)}
-        {\scriptsize Em 30~s, a PDR atingiu \textbf{100,0 $\pm$ 0,0\%} em até 3~saltos (vs. 88\% em 1~salto em 2024), refletindo o novo cenário MRM, Z1, \textit{jitter} e \textit{snapshots} finais.}
+        {\scriptsize Em 30~s, a PDR atingiu \textbf{99,6 $\pm$ 0,8\%} em até 3~saltos (vs. 88\% em 1~salto em 2024), refletindo o novo cenário MRM, Z1, \textit{jitter} e \textit{snapshots} finais.}
       \end{alertblock}
     \end{column}
   \end{columns}
@@ -319,24 +319,24 @@
 % =============================================================================
 % SLIDE 11: ESCALA DE HORAS E AUTONOMIA (CSMA VS ALOHA)
 % =============================================================================
-\begin{frame}{Projeção Teórica de Autonomia (1 h–8 h, DoD 80\%, Sem Dupla Contagem)}
+\begin{frame}{Autonomia Teórica (1 h–8 h, DoD 80\%): Modelo Energest + Ajuste 7 kbps}
   \centering
   \includegraphics[height=0.50\textheight,keepaspectratio]{08_escala_horas_e_autonomia_12v.pdf}
   \vspace{0.2em}
   \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.52\textwidth}
+    \begin{column}{0.53\textwidth}
       \begin{block}{\footnotesize LiFePO$_4$ 12 V / 10 Ah (DoD 80\% = 345,6 kJ/nó)}
         {\scriptsize
         \begin{itemize}\setlength{\itemsep}{1.5pt}
-          \item \textbf{CSMA + Sleep 8~mW (10~s ativo):} \textbf{491--499~d} na média e \textbf{487--498~d} (16~meses) no nó gargalo \textbf{N4}.
-          \item \textbf{CSMA + ContikiMAC 24~h:} \textbf{317--320~d} (média) / \textbf{315--319~d} em N4 ($P_{\text{bg}}=12{,}5$~mW/nó).
-          \item \textbf{ALOHA-RDC 10\%:} 44,5~d (porém inoperante: PDR $< 15$\%).
+          \item \textbf{CSMA + Sleep 8~mW (hipótese 10~s ativo):} \textbf{488--498~d} (\texttt{energest}) e \textbf{487--498~d} (7~kbps) no gargalo \textbf{N4} (490--499~d méd.).
+          \item \textbf{CSMA ContikiMAC 24~h:} \textbf{269--271~d} (\texttt{energest}) / \textbf{278--281~d} (7~kbps).
+          \item \textbf{ALOHA-RDC 10\%:} 44,6~d (\texttt{energest}) / 27,6~d (7~kbps), PDR $< 15$\%.
         \end{itemize}}
       \end{block}
     \end{column}
-    \begin{column}{0.46\textwidth}
+    \begin{column}{0.45\textwidth}
       \begin{alertblock}{\footnotesize Inviabilidade Energética do ALOHA Always-On}
-        {\scriptsize Manter o UWM1000 em escuta contínua (0,75~W) consome \textbf{324,4~kJ/dia} na rede e reduz a autonomia útil para apenas \textbf{5,3~dias} — \textbf{$>91\times$ menor} que CSMA com \textit{Sleep} programado (cadência ideal: \textbf{1~h}).}
+        {\scriptsize Em ambos os modelos (\texttt{energest} e 7~kbps), manter o UWM1000 em escuta contínua (0,75~W) consome \textbf{324,4~kJ/dia} e reduz a autonomia para \textbf{5,3~dias} ($>91\times$ menor que a hipótese CSMA \textit{Sleep}).}
       \end{alertblock}
     \end{column}
   \end{columns}
@@ -351,9 +351,9 @@
       \begin{block}{Síntese das Respostas aos 3 Eixos Avaliados}
         {\footnotesize
         \begin{enumerate}\setlength{\itemsep}{2.5pt}
-          \item \textbf{Hardware (A $\times$ B pareado):} modelar o UWM1000 multiplica $E_{\text{rede}}$ por \textbf{22,3--25,3$\times$} ($22{,}4$--$25{,}8\times$ em $E_{\text{5sens}}$) mantendo PDR e saltos idênticos.
-          \item \textbf{CSMA vs. Pure ALOHA:} \textbf{C1} colapsa por surdez (10,1\% PDR em 8~s); \textbf{C2} explode $E_{\text{rede}}$ (\textbf{9,1--24,0$\times$ B}), degrada latência/rotas sem CCA e sofre até \textbf{58,7\%--68,1\%} de colisão canônica ($2T$) a 7~kbps.
-          \item \textbf{Energia Total $\to$ Autonomia:} \textbf{B} em 8~s entrega \textbf{100\% PDR} ($J=1{,}0$), economiza \textbf{38--85\%} sobre o S2C~R~42/65 e alcança \textbf{487--499~dias} úteis (DoD~80\%) vs. \textbf{5,3~dias} no ALOHA \textit{Always-On}.
+          \item \textbf{Hardware (A $\times$ B pareado):} modelar o UWM1000 multiplica $E_{\text{rede}}$ por \textbf{22,3--25,1$\times$} ($22{,}3$--$25{,}6\times$ em $E_{\text{5sens}}$) sobre os mesmos traços de rede.
+          \item \textbf{CSMA vs. Pure ALOHA:} \textbf{C1} colapsa por surdez (12,3\% PDR em 8~s); \textbf{C2} explode $E_{\text{rede}}$ (\textbf{9,5--23,2$\times$ B}), degrada latência/rotas sem CCA e atinge \textbf{58,7\%--67,6\%} de colisão canônica ($2T$) a 7~kbps.
+          \item \textbf{Energia Total $\to$ Autonomia:} \textbf{B} em 8~s entrega \textbf{100\% PDR} ($J=1{,}0$), economiza \textbf{39--85\%} sobre o S2C~R~42/65 e projeta \textbf{487--499~dias} (DoD~80\%) vs. \textbf{5,3~dias} no ALOHA \textit{Always-On}.
         \end{enumerate}}
       \end{block}
     \end{column}
@@ -364,7 +364,7 @@
         \begin{itemize}\setlength{\itemsep}{3pt}
           \item Simuladores hidroacústicos nativos (\textbf{DESERT} / \textbf{Aqua-Sim}) com duração física a 7~kbps e MAC acústico (\textit{Slotted FAMA / T-Lohi}).
           \item Roteamento ciente de \textbf{energia residual} no Rime~\texttt{collect} para equilibrar N4 e N5.
-          \item Incluir \textbf{oxigênio dissolvido} (+2~B), consumo real de sondas/DC-DC e ensaio em tanque.
+          \item Implementar o \textit{duty cycle} de 10~s/ciclo com sondas, DC-DC e ensaio em tanque.
         \end{itemize}}
       \end{alertblock}
       \vspace{0.4em}
