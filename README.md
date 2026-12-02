@@ -6,32 +6,32 @@ Projeto desenvolvido para a disciplina **IF747 — Tópicos Avançados de Redes 
 - **Plataforma emulada:** Zolertia Z1 (MSP430F2617 + CC2420) no **Contiki OS 3.0** (commit base `32b5b17`) / **Cooja MRM**
 - **Drivers ALOHA auditados:** derivados de [`KilnerJhow/contiki-aloha`](https://github.com/KilnerJhow/contiki-aloha) (commit `8519888`), corrigidos para `MAC_TX_COLLISION` e `RADIO_TX_MODE_SEND_ON_CCA=0` (`STXON`)
 - **Modem acústico modelado:** **LinkQuest SoundLink UWM1000** (*Shallow Water, Super Low Power*, 2,0 W TX / 0,75 W RX / 8 mW Sleep, 7 kbps útil)
-- **Escala experimental:** **120 simulações multi-semente validadas estritamente** ($n = 5$ sementes independentes propagadas ao PRNG do firmware via `SIM_SEED`, com *snapshots* finais `[SENSOR FINAL]`/`[SINK FINAL]` sem truncamento do último pacote) + avaliação **pareada exata** da referência **A** sobre os mesmos traços de **B**.
+- **Escala experimental:** **120 simulações multi-semente validadas estritamente** (*n* = 5 sementes independentes propagadas ao PRNG do firmware via `SIM_SEED`, com *snapshots* finais `[SENSOR FINAL]`/`[SINK FINAL]` sem truncamento do último pacote) + avaliação **pareada exata** da referência **A** sobre os mesmos traços de **B**.
 
 ---
 
 ## Visão Geral e Principais Resultados
 
-Todos os cinco nós sensores (`N1..N5`) geram leituras sintéticas de 5 variáveis de qualidade da água para tilápia-do-Nilo (temperatura, pH, turbidez, clorofila-*a* e fDOM/CDOM) em um pacote unificado de **24 bytes**, encaminhado até o *Sink* em topologia *multi-hop* de até 3 saltos no modelo **Cooja MRM** ($f_{\text{eq}} = 7135{,}0\text{ MHz} \leftrightarrow \lambda = 4{,}20\text{ cm}$ com 4 paredes refletoras).
+Todos os cinco nós sensores (`N1..N5`) geram leituras sintéticas de 5 variáveis de qualidade da água para tilápia-do-Nilo (temperatura, pH, turbidez, clorofila-*a* e fDOM/CDOM) em um pacote unificado de **24 bytes**, encaminhado até o *Sink* em topologia *multi-hop* de até 3 saltos no modelo **Cooja MRM** (*f*<sub>eq</sub> = 7135,0 MHz ↔ λ = 4,20 cm, com 4 paredes refletoras).
 
-### Matriz Experimental Controlada ($n = 5$ sementes, intervalos de 1 s, 2 s, 4 s, 8 s e 30 s)
+### Matriz Experimental Controlada (*n* = 5 sementes; intervalos de 1 s, 2 s, 4 s, 8 s e 30 s)
 
-| Cód. | Configuração | Perfil Energético | MAC / RDC | CCA | $E_{\text{rede}}$ 6 Nós em 8 s (J) | $E_{\text{rede}}$ 7 kbps 43 B (J) | PDR em 8 s (%) | $J_{\text{PDR}}$ (8 s) | Autonomia DoD 80% (N4) |
+| Cód. | Configuração | Perfil Energético | MAC / RDC | CCA | E<sub>rede</sub> 6 Nós em 8 s (J) | E<sub>rede</sub> 7 kbps 43 B (J) | PDR em 8 s (%) | J<sub>PDR</sub> (8 s) | Autonomia DoD 80% (N4) |
 | :---: | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **A*** | Ref. Nativa Z1 (Pareada) | Z1/CC2420 (62,6 / 67,7 mW) | CSMA / ContikiMAC 8 Hz | Sim | **2,60 ± 0,18** | — | 100,00 ± 0,00 | 1,000 | — |
+| **A¹** | Ref. Nativa Z1 (Pareada) | Z1/CC2420 (62,6 / 67,7 mW) | CSMA / ContikiMAC 8 Hz | Sim | **2,60 ± 0,18** | — | 100,00 ± 0,00 | 1,000 | — |
 | **B** | UWM1000 + CSMA | LinkQuest UWM1000 (2,0 / 0,75 W) | CSMA / ContikiMAC 8 Hz | Sim | **60,38 ± 3,86** | **68,85** | **100,00 ± 0,00** | **1,000** | **487–498 d** *(Sleep 8 mW)* |
-| **B\_ON** | Controle CSMA-On | LinkQuest UWM1000 (2,0 / 0,75 W) | CSMA / NullRDC AutoACK | Sim | **549,34 ± 0,04** | 569,09 | 100,00 ± 0,00 | 1,000 | 5,3 d |
+| **B_ON** | Controle CSMA-On | LinkQuest UWM1000 (2,0 / 0,75 W) | CSMA / NullRDC AutoACK | Sim | **549,34 ± 0,04** | 569,09 | 100,00 ± 0,00 | 1,000 | 5,3 d |
 | **C1** | ALOHA-RDC 10% | LinkQuest UWM1000 (2,0 / 0,75 W) | Pure ALOHA / AlohaRDC | Não | **67,55 ± 1,64** | **115,16** | **10,13 ± 3,21** | **0,505** | 44,5 d *(inoperante)* |
 | **C2** | ALOHA Always-On | LinkQuest UWM1000 (2,0 / 0,75 W) | Pure ALOHA / Always-On | Não | **551,12 ± 0,32** | 572,14 | 98,13 ± 3,48 | 0,996 | **5,3 d** |
 | **REF** | Superfície RF | Z1/CC2420 (1 salto, 2,4 GHz) | CSMA / ContikiMAC 8 Hz | Sim | **1,31 ± 0,09** | — | 100,00 ± 0,00 | 1,000 | — |
 
-*\*A é avaliada semente a semente diretamente sobre os mesmos traços `energest` e registros de pacotes de B (pareamento exato sem deriva MSP430).*
+> **A¹:** avaliada semente a semente diretamente sobre os mesmos traços `energest` e registros de pacotes de **B** (pareamento exato sem deriva MSP430).
 
 ### Destaques
-- **Impacto do Hardware (`A × B` pareado):** modelar o modem acústico UWM1000 eleva $E_{\text{rede}}$ em **22,3× a 25,3×** (**22,4× a 25,8×** em $E_{\text{5sens}}$) frente ao Z1/CC2420 nativo com PDR e saltos estritamente idênticos e $\text{Lat}(B) = \text{Lat}(A) + \bar{h} \cdot 43{,}50\text{ ms}$.
-- **Dilema do Pure ALOHA (`B × C1 × C2`):** `ALOHA-RDC 10%` colapsa por surdez do receptor sem *strobe* (`10,1%` PDR em 8 s, `68,5` tentativas L2/pkt entregue) gastando **mais** energia total que `CSMA/ContikiMAC` (`67,55 J` vs. `60,38 J`; `115,16 J` vs. `68,85 J` sob ajuste 7 kbps); já `ALOHA Always-On` explode $E_{\text{rede}}$ para **551,12 J em 8 s (9,1× B)** e **1496,37 J em 30 s (24,0× B)**, reduzindo a autonomia útil (LiFePO₄ 12 V / 10 Ah, DoD 80%) para **5,3 dias**.
-- **Verificação física de CCA e modelo canônico $2T$ a 7 kbps:** a instrumentação física de RDC comprova `cca_busy = 0` em todos os cenários ALOHA; no modelo canônico $P_{\text{col}} = 1 - e^{-2\lambda T}$ com mesmo tamanho de quadro (43 B) em `1 s`, $P_{\text{col}}$ salta de **2,45%** (250 kbps) para **58,7%** sob carga inicial $\lambda_0$ (**68,1%** sob carga efetiva $\lambda_{\text{eff}}$; para 24 B: `1,37%` → `39,0%`).
-- **Comparativo com Guilherme (2024) e autonomia sem dupla contagem:** em `30 s`, o LinkQuest UWM1000 reduz contrafactualmente $E_{\text{5sens}}$ em **38,2%–55,4%** vs. EvoLogics S2C R 42/65 (*Standby*) e **68,1%–84,9%** (*Listen*). Na projeção horária sem dupla contagem ($P_{\text{bg,RDC}} = 12{,}50\text{ mW/nó}$, $e_{\text{marg}} = 465{,}1\text{ mJ/pkt}$), `CSMA ContikiMAC 24 h` atinge **315–320 dias** e `CSMA + Sleep 8 mW` alcança **487–499 dias**.
+- **Impacto do Hardware (`A × B` pareado):** modelar o modem acústico UWM1000 eleva *E*<sub>rede</sub> em **22,3× a 25,3×** (**22,4× a 25,8×** em *E*<sub>5sens</sub>) frente ao Z1/CC2420 nativo, com PDR e saltos estritamente idênticos e Lat(*B*) = Lat(*A*) + *h*<sub>méd</sub> · 43,50 ms.
+- **Dilema do Pure ALOHA (`B × C1 × C2`):** `ALOHA-RDC 10%` colapsa por surdez do receptor sem *strobe* (`10,1%` PDR em 8 s, `68,5` tentativas L2/pkt entregue) gastando **mais** energia total que `CSMA/ContikiMAC` (`67,55 J` vs. `60,38 J`; `115,16 J` vs. `68,85 J` sob ajuste 7 kbps); já `ALOHA Always-On` explode *E*<sub>rede</sub> para **551,12 J em 8 s (9,1× B)** e **1496,37 J em 30 s (24,0× B)**, reduzindo a autonomia útil (LiFePO₄ 12 V / 10 Ah, DoD 80%) para **5,3 dias**.
+- **Verificação física de CCA e modelo canônico 2*T* a 7 kbps:** a instrumentação física de RDC comprova `cca_busy = 0` em todos os cenários ALOHA; no modelo canônico *P*<sub>col</sub> = 1 − *e*<sup>−2λ<i>T</i></sup> com mesmo tamanho de quadro (43 B) em `1 s`, *P*<sub>col</sub> salta de **2,45%** (250 kbps) para **58,7%** sob carga inicial λ<sub>0</sub> (**68,1%** sob carga efetiva λ<sub>eff</sub>; para 24 B: `1,37%` → `39,0%`).
+- **Comparativo com Guilherme (2024) e autonomia sem dupla contagem:** em `30 s`, o LinkQuest UWM1000 reduz contrafactualmente *E*<sub>5sens</sub> em **38,2%–55,4%** vs. EvoLogics S2C R 42/65 (*Standby*) e **68,1%–84,9%** (*Listen*). Na projeção horária sem dupla contagem (*P*<sub>bg,RDC</sub> = 12,50 mW/nó, *e*<sub>marg</sub> = 465,1 mJ/pkt), `CSMA ContikiMAC 24 h` atinge **315–320 dias** e `CSMA + Sleep 8 mW` alcança **487–499 dias**.
 
 ---
 
