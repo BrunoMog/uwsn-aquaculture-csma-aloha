@@ -25,6 +25,13 @@
 \setlength{\dbltextfloatsep}{9pt plus 2pt minus 2pt}
 \setlength{\dblfloatsep}{8pt plus 2pt minus 2pt}
 
+% Proporcao equilibrada entre floats de largura total e texto legivel (IEEEtran)
+\renewcommand{\dbltopfraction}{0.68}
+\renewcommand{\topfraction}{0.68}
+\renewcommand{\textfraction}{0.26}
+\renewcommand{\dblfloatpagefraction}{0.75}
+\setcounter{dbltopnumber}{2}
+
 \markboth{IF747 — Tópicos Avançados de Redes de Computadores,~CIn-UFPE,~2026}%
 {B. A. S. Bezerra: Avaliação Energética e de Acesso ao Meio (CSMA vs. ALOHA) em UWSN para Piscicultura}
 
@@ -231,18 +238,7 @@ Adota-se a notação: $E_{\text{5sens}} = \sum_{i=2}^{6} E_i$, $E_{\text{rede}} 
   E_{\text{suc,salto}}     &= \frac{\sum_{i=2}^{6} (E_{\text{TX},i}+E_{\text{RX},i})}{\sum_{k=1}^{N_{\text{RX}}} h_k}.
 \end{align}
 
-\subsection{Protocolo Multi-Semente e Limitações Metodológicas}
-\label{sec:limitacoes}
-Executaram-se cinco sementes independentes (\texttt{123456} a \texttt{567890}) em 1~s, 2~s, 4~s, 8~s (150~s simulados) e 30~s (360~s simulados) para \textbf{B}, \textbf{B\_ON}, \textbf{C1} e \textbf{C2}, mais 1~s--8~s para \textbf{REF}, totalizando \textbf{120 execuções \textit{headless}} validadas estritamente (código de saída Java, \texttt{TEST OK}, banner completo, $5/5$ \texttt{[SENSOR FINAL]}, $1/1$ \texttt{[SINK FINAL]} e invariantes $\texttt{phy\_calls}=\texttt{phy\_ok}+\texttt{phy\_err}$ e $\texttt{phy\_rx}\ge\texttt{mac\_rx}$ verificados nos 120 logs), além da transformação pareada \textbf{A} sobre os 25 logs de \textbf{B}. Os resultados são reportados como média $\pm$ desvio-padrão amostral para caracterização exploratória (sem testes formais de hipótese ou equivalência). Mantêm-se explícitas cinco delimitações: (1)~as colisões no Cooja ocorrem sobre quadros de 250~kbps, servindo como limite inferior otimista para colisões do ALOHA a 7~kbps; (2)~$f_{\text{eq}}$ preserva $\lambda$ no MRM sem absorção de Thorp; (3)~o atraso acústico de $43{,}50$~ms/salto e a sensibilidade energética a 7~kbps são analíticos \textit{a posteriori}; (4)~as potências provêm de \textit{datasheets}; e (5)~a autonomia horária é uma extrapolação teórica rádio+MCU (DoD~80\%, sendo a janela ativa de 10~s/ciclo uma hipótese projetada de implementação futura, antes de sondas e conversores DC-DC).
-
-\section{Resultados e Análise Comparativa}
-\label{sec:resultados}
-
-\subsection{Energia Total da Rede, Decomposição e Sensibilidade a 7~kbps}
-\label{sec:res_energia}
-Colocando o orçamento energético global em primeiro plano, a Tabela~\ref{tab:energia_total} e a Fig.~\ref{fig:energia_total} apresentam $E_{\text{5sens}}$, $E_{\text{Sink}}$, $E_{\text{rede}}$ (6 nós) e a decomposição absoluta $E_{\text{TX}} / E_{\text{RX}} / E_{\text{Sleep}} / E_{\text{MCU}}$ sob o modelo primário \texttt{energest}. Por concisão editorial, exibem-se todos os intervalos para \textbf{B} (e para \textbf{A} na Tabela~\ref{tab:pdr_jain}) e pontos representativos para \textbf{B\_ON}, \textbf{C1} e \textbf{C2}; a matriz integral consta no repositório.
-
-\begin{table*}[!t]
+\begin{table*}[t]
 \centering
 \caption{Energia Total Gasta na Rede ($E_{\text{5sens}}$, $E_{\text{Sink}}$, $E_{\text{rede}}$), Decomposição Absoluta e Ciclo de Trabalho (Média $\pm$ DP, $n = 5$)}
 \label{tab:energia_total}
@@ -285,45 +281,36 @@ Colocando o orçamento energético global em primeiro plano, a Tabela~\ref{tab:e
 }
 \end{table*}
 
-\begin{figure*}[!t]
+\begin{figure*}[t]
 \centering
-\includegraphics[width=0.92\linewidth]{01_energia_total_comparativo_arquiteturas.pdf}
+\includegraphics[width=0.86\linewidth]{01_energia_total_comparativo_arquiteturas.pdf}
 \caption{Análise de energia total sob o modelo primário \texttt{energest} ($n = 5$ sementes): (a)~energia total gasta pelos 6 nós ($E_{\text{rede}}$, escala log) para \textbf{A}, \textbf{B}, \textbf{B\_ON}, \textbf{C1} e \textbf{C2}; (b)~decomposição absoluta em Joules dos 5 sensores em 8~s (\textit{TX}, \textit{RX/Listen}, \textit{Sleep} e MCU).}
 \label{fig:energia_total}
 \end{figure*}
 
-Quatro conclusões estruturais emergem da análise energética:
-\begin{enumerate}
-  \item \textbf{Impacto isolado do hardware acústico (\textbf{A~$\times$~B}):} sobre os mesmos traços \texttt{energest}, substituir o perfil do Z1/CC2420 (\textbf{A}) pelo do LinkQuest UWM1000 (\textbf{B}) eleva $E_{\text{rede}}$ em \textbf{22,3$\times$ a 25,1$\times$} ($22{,}3\times$ a $25{,}6\times$ em $E_{\text{5sens}}$): de $2{,}51$~J para $58{,}17$~J em 8~s (\textbf{23,2$\times$}) e de $2{,}56$~J para $64{,}39$~J em 30~s (\textbf{25,1$\times$}), com $E_{\text{Sleep}}$ subindo de $0{,}00$~J para $4{,}66$~J (8~s) e $13{,}04$~J (30~s). O gasto do MCU é residual ($0{,}009$--$0{,}145$~J);
-  \item \textbf{Explosão energética no modo \textit{Always-On} (\textbf{B~$\times$~C2} e \textbf{B\_ON}):} sob escuta contínua ($P_{\text{RX}} = 0{,}75$~W/nó), a potência dos 6 nós fixa-se em $4{,}50$--$4{,}55$~W. Em 8~s, \textbf{B\_ON} consome \textbf{549,47~J} ($9{,}45\times$~\textbf{B}) e \textbf{C2} consome \textbf{551,09~J} ($9{,}47\times$~\textbf{B}); em 30~s, \textbf{B\_ON} atinge \textbf{1494,48~J} ($23{,}2\times$~\textbf{B}) e \textbf{C2} atinge \textbf{1496,78~J} ($23{,}2\times$~\textbf{B}), com mais de 99,3\% de $E_{\text{5sens}}$ drenados em escuta ociosa (Fig.~\ref{fig:energia_total}(b));
-  \item \textbf{Ineficiência dupla do ALOHA-RDC~10\% (\textbf{B~$\times$~C1}):} operando sem \textit{strobing} com escuta fixa em $\approx 9{,}8$\%, \textbf{C1} gasta \textbf{mais energia total que \textbf{B}} em 8~s ($67{,}74$~J vs. $58{,}17$~J; $+40{,}3$\% em $E_{\text{5sens}}$: $57{,}29$~J vs. $40{,}83$~J) e em 30~s ($178{,}66$~J vs. $64{,}39$~J, \textbf{2,77$\times$ mais energia}), pois o ContikiMAC~8~Hz reduz a escuta para $1{,}00\%$--$2{,}09\%$;
-  \item \textbf{Sensibilidade à duração de quadro a 7~kbps:} na aproximação complementar de 7~kbps (sob a hipótese de enquadramento de 43~B e as ressalvas da Seção~\ref{sec:metodologia}-D sobre \texttt{ADR\_DECODE} e ausência de trem de \textit{strobes}), a desvantagem do ALOHA torna-se ainda mais acentuada: em 8~s, $E_{\text{rede}}$ passa a $67{,}40$~J em \textbf{B} ($E_{\text{5sens}} = 48{,}68$~J; $33{,}42$~J para 24~B), salta para \textbf{116,35~J} em \textbf{C1} ($+71{,}8$\%, \textbf{1,73$\times$~\textbf{B}}; e \textbf{292,19~J} vs. $70{,}47$~J em 30~s, \textbf{4,15$\times$~\textbf{B}}!) e atinge \textbf{569,26~J} (\textbf{B\_ON}) e \textbf{570,48~J} (\textbf{C2}, $8{,}5\times$~\textbf{B}), onde $E_{\text{TX}}$ sobe de $0{,}74$/$3{,}22$~J para $22{,}63$/$24{,}53$~J mas a escuta contínua segue respondendo por $>94$\% do consumo.
-\end{enumerate}
+\subsection{Protocolo Multi-Semente e Limitações Metodológicas}
+\label{sec:limitacoes}
+Executaram-se cinco sementes independentes (\texttt{123456} a \texttt{567890}) em 1~s, 2~s, 4~s, 8~s (150~s simulados) e 30~s (360~s simulados) para \textbf{B}, \textbf{B\_ON}, \textbf{C1} e \textbf{C2}, mais 1~s--8~s para \textbf{REF}, totalizando \textbf{120 execuções \textit{headless}} validadas estritamente (código de saída Java, \texttt{TEST OK}, banner completo, $5/5$ \texttt{[SENSOR FINAL]}, $1/1$ \texttt{[SINK FINAL]} e invariantes $\texttt{phy\_calls}=\texttt{phy\_ok}+\texttt{phy\_err}$ e $\texttt{phy\_rx}\ge\texttt{mac\_rx}$ verificados nos 120 logs), além da transformação pareada \textbf{A} sobre os 25 logs de \textbf{B}. Os resultados são reportados como média $\pm$ desvio-padrão amostral para caracterização exploratória (sem testes formais de hipótese ou equivalência). Mantêm-se explícitas cinco delimitações: (1)~as colisões no Cooja ocorrem sobre quadros de 250~kbps, servindo como limite inferior otimista para colisões do ALOHA a 7~kbps; (2)~$f_{\text{eq}}$ preserva $\lambda$ no MRM sem absorção de Thorp; (3)~o atraso acústico de $43{,}50$~ms/salto e a sensibilidade energética a 7~kbps são analíticos \textit{a posteriori}; (4)~as potências provêm de \textit{datasheets}; e (5)~a autonomia horária é uma extrapolação teórica rádio+MCU (DoD~80\%, sendo a janela ativa de 10~s/ciclo uma hipótese projetada de implementação futura, antes de sondas e conversores DC-DC).
 
-\subsection{Monitoramento Detalhado: Evolução Temporal e Perfil por Nó}
-\label{sec:res_monit}
-A Fig.~\ref{fig:monit_detalhado} detalha o comportamento energético no tempo e entre nós em 8~s. No painel~(a), $E(t)$ exibe rampa constante de $4{,}52$~W em \textbf{C2} ($551$~J em $\approx 122$~s), quase uma ordem de grandeza acima de \textbf{B} ($0{,}48$~W) e \textbf{C1} ($0{,}56$~W), enquanto \textbf{A} permanece em $0{,}02$~W. No painel~(b), observam-se dois perfis espaciais:
-\begin{itemize}
-  \item Em \textbf{B} (UWM1000 + CSMA/ContikiMAC), evidencia-se o \textbf{efeito funil}: os \textit{relays} de 1~salto \textbf{N4} ($11{,}41$~J) e \textbf{N5} ($11{,}08$~J) consomem até \textbf{2,66$\times$} mais energia total que o nó folha \textbf{N1} ($4{,}29$~J, $J_{\text{Energia}} = 0{,}858$), concentrando o esforço junto ao \textit{Sink} ($17{,}34$~J);
-  \item Em \textbf{C2} (ALOHA \textit{Always-On}) e \textbf{B\_ON}, o piso de escuta contínua mascara o efeito funil ($J_{\text{Energia}} = 1{,}000$): \textbf{todos os seis nós} consomem uniformemente $91{,}49$--$92{,}02$~J em $\approx 122$~s ($\approx 249$~J em $\approx 332$~s).
-\end{itemize}
+\section{Resultados e Análise Comparativa}
+\label{sec:resultados}
 
-\begin{figure*}[!t]
+\subsection{Energia Total da Rede, Decomposição e Sensibilidade a 7~kbps}
+\label{sec:res_energia}
+Colocando o orçamento energético global em primeiro plano, a Tabela~\ref{tab:energia_total} e a Fig.~\ref{fig:energia_total} apresentam $E_{\text{5sens}}$, $E_{\text{Sink}}$, $E_{\text{rede}}$ (6 nós) e a decomposição absoluta $E_{\text{TX}} / E_{\text{RX}} / E_{\text{Sleep}} / E_{\text{MCU}}$ sob o modelo primário \texttt{energest}. Por concisão editorial, exibem-se todos os intervalos para \textbf{B} (e para \textbf{A} na Tabela~\ref{tab:pdr_jain}) e pontos representativos para \textbf{B\_ON}, \textbf{C1} e \textbf{C2}; a matriz integral consta no repositório.
+
+\begin{figure*}[t]
 \centering
-\includegraphics[width=0.92\linewidth]{02_monitoramento_temporal_e_por_no.pdf}
+\includegraphics[width=0.86\linewidth]{02_monitoramento_temporal_e_por_no.pdf}
 \caption{Monitoramento energético detalhado em 8~s: (a)~evolução temporal da energia acumulada total $E(t)$ dos 6 nós até os \textit{snapshots} \texttt{[FINAL]}; (b)~energia total por nó (\textit{Sink}, N5, N4, N3, N2, N1) em escala logarítmica ($n = 5$), contrastando o efeito funil em \textbf{B} com o patamar plano de $\sim 91{,}8$~J/nó em \textbf{C2}.}
 \label{fig:monit_detalhado}
 \end{figure*}
 
-\subsection{Confiabilidade (PDR), Latência e Justiça Espacial (CSMA vs. ALOHA)}
-\label{sec:res_pdr}
-A Tabela~\ref{tab:pdr_jain} e a Fig.~\ref{fig:pdr_jain} comparam PDR, latência fim-a-fim estimada, Índice de Justiça de Jain ($J_{\text{PDR}}$) e desempenho individual por nó.
-
-\begin{table*}[!t]
+\begin{table*}[t]
 \centering
 \caption{Confiabilidade (PDR), Justiça Espacial ($J_{\text{PDR}}$), Latência Estimada, Saltos Médios e $E_{\text{sucesso}}$ (Média $\pm$ DP, $n = 5$)}
 \label{tab:pdr_jain}
-\renewcommand{\arraystretch}{1.11}
+\renewcommand{\arraystretch}{1.05}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}lccccccc@{}}
 \toprule
@@ -364,26 +351,26 @@ A Tabela~\ref{tab:pdr_jain} e a Fig.~\ref{fig:pdr_jain} comparam PDR, latência 
 }
 \end{table*}
 
-\begin{figure*}[!t]
+Quatro conclusões estruturais emergem da análise energética:
+\begin{enumerate}
+  \item \textbf{Impacto isolado do hardware acústico (\textbf{A~$\times$~B}):} sobre os mesmos traços \texttt{energest}, substituir o perfil do Z1/CC2420 (\textbf{A}) pelo do LinkQuest UWM1000 (\textbf{B}) eleva $E_{\text{rede}}$ em \textbf{22,3$\times$ a 25,1$\times$} ($22{,}3\times$ a $25{,}6\times$ em $E_{\text{5sens}}$): de $2{,}51$~J para $58{,}17$~J em 8~s (\textbf{23,2$\times$}) e de $2{,}56$~J para $64{,}39$~J em 30~s (\textbf{25,1$\times$}), com $E_{\text{Sleep}}$ subindo de $0{,}00$~J para $4{,}66$~J (8~s) e $13{,}04$~J (30~s). O gasto do MCU é residual ($0{,}009$--$0{,}145$~J);
+  \item \textbf{Explosão energética no modo \textit{Always-On} (\textbf{B~$\times$~C2} e \textbf{B\_ON}):} sob escuta contínua ($P_{\text{RX}} = 0{,}75$~W/nó), a potência dos 6 nós fixa-se em $4{,}50$--$4{,}55$~W. Em 8~s, \textbf{B\_ON} consome \textbf{549,47~J} ($9{,}45\times$~\textbf{B}) e \textbf{C2} consome \textbf{551,09~J} ($9{,}47\times$~\textbf{B}); em 30~s, \textbf{B\_ON} atinge \textbf{1494,48~J} ($23{,}2\times$~\textbf{B}) e \textbf{C2} atinge \textbf{1496,78~J} ($23{,}2\times$~\textbf{B}), com mais de 99,3\% de $E_{\text{5sens}}$ drenados em escuta ociosa (Fig.~\ref{fig:energia_total}(b));
+  \item \textbf{Ineficiência dupla do ALOHA-RDC~10\% (\textbf{B~$\times$~C1}):} operando sem \textit{strobing} com escuta fixa em $\approx 9{,}8$\%, \textbf{C1} gasta \textbf{mais energia total que \textbf{B}} em 8~s ($67{,}74$~J vs. $58{,}17$~J; $+40{,}3$\% em $E_{\text{5sens}}$: $57{,}29$~J vs. $40{,}83$~J) e em 30~s ($178{,}66$~J vs. $64{,}39$~J, \textbf{2,77$\times$ mais energia}), pois o ContikiMAC~8~Hz reduz a escuta para $1{,}00\%$--$2{,}09\%$;
+  \item \textbf{Sensibilidade à duração de quadro a 7~kbps:} na aproximação complementar de 7~kbps (sob a hipótese de enquadramento de 43~B e as ressalvas da Seção~\ref{sec:metodologia}-D sobre \texttt{ADR\_DECODE} e ausência de trem de \textit{strobes}), a desvantagem do ALOHA torna-se ainda mais acentuada: em 8~s, $E_{\text{rede}}$ passa a $67{,}40$~J em \textbf{B} ($E_{\text{5sens}} = 48{,}68$~J; $33{,}42$~J para 24~B), salta para \textbf{116,35~J} em \textbf{C1} ($+71{,}8$\%, \textbf{1,73$\times$~\textbf{B}}; e \textbf{292,19~J} vs. $70{,}47$~J em 30~s, \textbf{4,15$\times$~\textbf{B}}!) e atinge \textbf{569,26~J} (\textbf{B\_ON}) e \textbf{570,48~J} (\textbf{C2}, $8{,}5\times$~\textbf{B}), onde $E_{\text{TX}}$ sobe de $0{,}74$/$3{,}22$~J para $22{,}63$/$24{,}53$~J mas a escuta contínua segue respondendo por $>94$\% do consumo.
+\end{enumerate}
+
+\subsection{Monitoramento Detalhado: Evolução Temporal e Perfil por Nó}
+\label{sec:res_monit}
+A Fig.~\ref{fig:monit_detalhado} detalha o comportamento energético no tempo e entre nós em 8~s. No painel~(a), $E(t)$ exibe rampa constante de $4{,}52$~W em \textbf{C2} ($551$~J em $\approx 122$~s), quase uma ordem de grandeza acima de \textbf{B} ($0{,}48$~W) e \textbf{C1} ($0{,}56$~W), enquanto \textbf{A} permanece em $0{,}02$~W. No painel~(b), observam-se dois perfis espaciais:
+
+\begin{figure*}[t]
 \centering
-\includegraphics[width=0.84\linewidth]{03_pdr_latencia_jain_csma_vs_aloha.pdf}
+\includegraphics[width=0.80\linewidth]{03_pdr_latencia_jain_csma_vs_aloha.pdf}
 \caption{Desempenho de rede e equidade espacial sob o perfil UWM1000 ($n = 5$): (a)~PDR global; (b)~latência média estimada (log); (c)~Índice de Justiça de Jain $J_{\text{PDR}}$ dos 5 sensores; (d)~PDR individual por nó sob carga extrema (1~s).}
 \label{fig:pdr_jain}
 \end{figure*}
 
-Quatro comportamentos distinguem as arquiteturas:
-\begin{enumerate}
-  \item \textbf{Colapso do ALOHA-RDC~10\% (\textbf{C1}) por surdez do receptor:} sem \textit{strobing} unicast, cada tentativa encontra o vizinho acordado em apenas $\sim 9{,}8$\% do tempo. Em 8~s, N5 e N4 (1~salto) entregam $36{,}0$\% e $17{,}3$\%, enquanto os nós \textit{multi-hop} colapsam (\textbf{N3:} $2{,}7$\%; \textbf{N2:} $5{,}3$\%; \textbf{N1:} \textbf{0,0\%}), derrubando $J_{\text{PDR}}$ para $0{,}421$ e elevando a latência para $43{,}2$~s;
-  \item \textbf{Efeito isolado do CCA sob rádio \textit{Always-On} (\textbf{B\_ON~$\times$~C2}):} com CCA e \textit{backoff} exponencial, \textbf{B\_ON} mantém $100{,}00 \pm 0{,}00$\% de PDR em 4~s, 8~s e 30~s com latência de $261$--$346$~ms. Sem CCA, \textbf{C2} apresenta perdas residuais ($98{,}80$\% em 4~s; $99{,}73$\% em 8~s; $99{,}27$\% em 30~s) e latência \textbf{1,9$\times$ a 2,9$\times$ maior} ($753 \pm 438$~ms em 4~s; $746 \pm 648$~ms em 8~s; $577 \pm 187$~ms em 30~s). Em 1~s, \textbf{C2} ($76{,}5$\%) supera \textbf{B\_ON} ($68{,}0$\%) na média porque o \textit{backoff} uniforme do \texttt{aloha.c} espalha retransmissões pós-\texttt{NoACK} melhor que \texttt{CSMA\_MIN\_BE=0} sobre \texttt{nullrdc}, mas penaliza severamente o nó \textbf{N2} ($24{,}4$\% vs. $48{,}9$\% em \textbf{B\_ON}, Fig.~\ref{fig:pdr_jain}(d));
-  \item \textbf{Compromisso operacional em \textbf{B} (CSMA/ContikiMAC~8~Hz):} embora o \textit{strobing} sature os \textit{relays} em 1--2~s ($40{,}99$\% e $67{,}54$\%), \textbf{B} alcança $98{,}67 \pm 0{,}82$\% em 4~s e \textbf{100,00 $\pm$ 0,00\% em 8~s} ($99{,}64 \pm 0{,}81$\% em 30~s), com $J_{\text{PDR}} = 1{,}000$, latência de $1307 \pm 157$~ms e consumo total \textbf{9,5$\times$ menor} que \textbf{B\_ON}/\textbf{C2};
-  \item \textbf{Coerência por construção em \textbf{A~$\times$~B}:} por compartilharem exatamente os mesmos traços de rede, \textbf{A} e \textbf{B} possuem idênticos valores de PDR e saltos em cada semente, diferindo apenas pelo termo determinístico $\bar{h}\cdot 43{,}50$~ms na latência.
-\end{enumerate}
-
-\subsection{Contadores Físicos Harmonizados e Modelo Canônico 7~kbps}
-\label{sec:res_mac}
-A Tabela~\ref{tab:mac_stats} e a Fig.~\ref{fig:mac_7kbps} apresentam os contadores físicos harmonizados de RDC/rádio e o modelo canônico~\eqref{eq:aloha} com $\lambda_0$ e $\lambda_{\text{ar}}$.
-
-\begin{table*}[!t]
+\begin{table*}[t]
 \centering
 \caption{Diagnóstico Harmonizado de Camada MAC e Eventos Físicos de RDC/Rádio (5 Sensores, Média $n = 5$)}
 \label{tab:mac_stats}
@@ -403,43 +390,49 @@ A Tabela~\ref{tab:mac_stats} e a Fig.~\ref{fig:mac_7kbps} apresentam os contador
 }
 \end{table*}
 
-\begin{figure*}[!t]
+\begin{itemize}
+  \item Em \textbf{B} (UWM1000 + CSMA/ContikiMAC), evidencia-se o \textbf{efeito funil}: os \textit{relays} de 1~salto \textbf{N4} ($11{,}41$~J) e \textbf{N5} ($11{,}08$~J) consomem até \textbf{2,66$\times$} mais energia total que o nó folha \textbf{N1} ($4{,}29$~J, $J_{\text{Energia}} = 0{,}858$), concentrando o esforço junto ao \textit{Sink} ($17{,}34$~J);
+  \item Em \textbf{C2} (ALOHA \textit{Always-On}) e \textbf{B\_ON}, o piso de escuta contínua mascara o efeito funil ($J_{\text{Energia}} = 1{,}000$): \textbf{todos os seis nós} consomem uniformemente $91{,}49$--$92{,}02$~J em $\approx 122$~s ($\approx 249$~J em $\approx 332$~s).
+\end{itemize}
+
+\subsection{Confiabilidade (PDR), Latência e Justiça Espacial (CSMA vs. ALOHA)}
+\label{sec:res_pdr}
+A Tabela~\ref{tab:pdr_jain} e a Fig.~\ref{fig:pdr_jain} comparam PDR, latência fim-a-fim estimada, Índice de Justiça de Jain ($J_{\text{PDR}}$) e desempenho individual por nó.
+
+\begin{figure*}[t]
 \centering
-\includegraphics[width=0.92\linewidth]{04_camada_mac_retransmissoes_e_escala_7kbps.pdf}
+\includegraphics[width=0.86\linewidth]{04_camada_mac_retransmissoes_e_escala_7kbps.pdf}
 \caption{Diagnóstico causal de enlace e vulnerabilidade acústica: (a)~esforço L2 (tentativas MAC por pacote entregue ao \textit{Sink}, escala log); (b)~modelo analítico canônico do Pure ALOHA ($P_{\text{col}} = 1 - e^{-2\lambda T}$) comparando o mesmo tamanho de quadro em 250~kbps e 7~kbps (24~B e hipótese de 43~B), sob carga inicial ($\lambda_0$) e sob carga efetivamente irradiada no ar ($\lambda_{\text{ar}}$, baseada em \texttt{rdc\_sent}).}
 \label{fig:mac_7kbps}
 \end{figure*}
 
-Três diagnósticos emergem da instrumentação harmonizada:
-\begin{itemize}
-  \item \textbf{Simetria de transmissões e recepções no rádio:} a separação de \texttt{phy\_calls}, \texttt{phy\_ok} e \texttt{phy\_err} revela que em \textbf{B} (ContikiMAC) $12$ a $27$ chamadas intermediárias de \textit{strobe} sofrem aborto por \texttt{STXONCCA} (\texttt{phy\_err}), ao passo que em \textbf{B\_ON} (\texttt{nullrdc}) \texttt{phy\_ok} iguala \texttt{rdc\_sent} ($1085$ em 1~s; $230$ em 8~s) e \texttt{phy\_err} iguala \texttt{cca\_busy} ($48$ e $14$). Em \textbf{C1} e \textbf{C2}, tanto \texttt{cca\_busy} quanto \texttt{phy\_err} são zero em todos os intervalos. Na recepção, a diferença entre \texttt{phy\_rx} e \texttt{mac\_rx} em \textbf{B} ($467 \to 438$) e \textbf{B\_ON} ($944 \to 889$) quantifica os quadros duplicados retidos pelo RDC antes do MAC, enquanto em \textbf{C2} a ausência de filtro de duplicatas no driver \texttt{contikimac-aloha} faz todos os \textit{strobes} de \textit{broadcast} subirem ao MAC ($3057$ em 1~s);
-  \item \textbf{Bloqueios locais vs. falhas no ar e estabilidade de rota:} em \textbf{C2}, das $1425$ tentativas MAC em 1~s ($260$ em 8~s), $63$ ($11$ em 8~s) são recusadas localmente em \texttt{rdc\_blk} antes de acionar o rádio, restando $1362$ ($250$ em 8~s) envios efetivamente irradiados (\texttt{rdc\_sent}), dos quais $247$ ($39$ em 8~s) falham sem ACK no ar (\texttt{air\_noack}, $+50$\% frente aos $26$ de \textbf{B\_ON} em 8~s). Sem CCA, \textbf{C1} e \textbf{C2} sofrem \textbf{1,8 a 3,8 trocas de pai (\texttt{\#L})}, contra \textbf{0,0} em todos os intervalos de \textbf{B} e \textbf{B\_ON};
-  \item \textbf{Modelo canônico $2T$ com carga efetivamente irradiada ($\lambda_{\text{ar}}$):} na Fig.~\ref{fig:mac_7kbps}(b), sob carga inicial ($\lambda_0 = 9{,}00$~quadros/s em 1~s para $\bar{h} = 1{,}80$), $P_{\text{col}}$ em Pure ALOHA para \textbf{24~B} sobe de $1{,}37$\% (250~kbps) para \textbf{39,0\%} (7~kbps), e sob a hipótese de \textbf{43~B} sobe de $2{,}45$\% para \textbf{58,7\%} ($35{,}7$\% em 2~s; $19{,}8$\% em 4~s; $10{,}5$\% em 8~s; $2{,}9$\% em 30~s). Alimentando o modelo exclusivamente com envios irradiados ao ar (\texttt{rdc\_sent}) em \textbf{C2} ($\lambda_{\text{ar}} = 11{,}47$~quadros/s em 1~s, livres de \texttt{rdc\_blk}), $P_{\text{col}}$ a 7~kbps (43~B) alcança \textbf{67,6\% em 1~s}, \textbf{52,0\% em 2~s}, \textbf{31,5\% em 4~s} e \textbf{18,5\% em 8~s}.
-\end{itemize}
-
-\subsection{Conexão com \texorpdfstring{$E_{\text{sucesso}}$}{E\_sucesso} e Referência de Canal Aéreo}
-A Fig.~\ref{fig:esuc} relaciona a energia total à eficiência por entrega ($E_{\text{sucesso,5sens}} = E_{\text{5sens}} / N_{\text{RX}}$). Em \textbf{A}, $E_{\text{sucesso,5sens}}$ varia de $16{,}3$ a $34{,}0$~mJ/pkt; em \textbf{B}, situa-se entre $363{,}0$ e $871{,}9$~mJ/pkt ($E_{\text{sucesso,6nós}} = 775{,}6$~mJ/pkt em 8~s), atingindo o menor custo por salto em \textbf{8~s} ($E_{\text{suc,salto}} = \mathbf{267{,}5 \pm 19{,}5}$~\textbf{mJ/salto}, com 100,0\% de PDR). Em \textbf{C1}, o baixo $N_{\text{RX}}$ eleva $E_{\text{sucesso,5sens}}$ para \textbf{6004--7965~mJ/pkt} ($12{,}4\times$~\textbf{B} em 8~s), enquanto em \textbf{B\_ON} e \textbf{C2} o numerador $E_{\text{5sens}}$ faz $E_{\text{sucesso,5sens}}$ crescer até \textbf{22,64~J/pkt} e \textbf{22,85~J/pkt} em 30~s ($26{,}2\times$~\textbf{B}).
-
-\begin{figure*}[!t]
+\begin{figure*}[t]
 \centering
-\includegraphics[width=0.92\linewidth]{05_esucesso_e_composicao_uwm1000.pdf}
+\includegraphics[width=0.86\linewidth]{05_esucesso_e_composicao_uwm1000.pdf}
 \caption{Relação entre energia total e entregas bem-sucedidas ($n = 5$): (a)~$E_{\text{sucesso,5sens}}$ nas cinco arquiteturas (escala log); (b)~as três visões de $E_{\text{sucesso}}$ na arquitetura recomendada \textbf{B} (UWM1000 + CSMA/ContikiMAC~8~Hz).}
 \label{fig:esuc}
 \end{figure*}
 
-Na Fig.~\ref{fig:sub_vs_sup}, em 8~s, passar do enlace aéreo de 1~salto (\textbf{REF}: $E_{\text{rede}} = 1{,}37 \pm 0{,}14$~J; $E_{\text{5sens}} = 0{,}90$~J) para a topologia \textit{multi-hop} do tanque mantendo perfil Z1 (\textbf{A}: $E_{\text{rede}} = 2{,}51$~J; $E_{\text{5sens}} = 1{,}74$~J) multiplica o gasto por $1{,}83\times$ ($1{,}94\times$ nos sensores), ao passo que o perfil do UWM1000 (\textbf{B}: $58{,}17$~J; $40{,}83$~J) adiciona o fator dominante de \textbf{23,2$\times$} ($23{,}4\times$ nos sensores), totalizando \textbf{42,3$\times$} em $E_{\text{rede}}$ (\textbf{45,5$\times$} em $E_{\text{5sens}}$) frente ao cenário aéreo.
+Quatro comportamentos distinguem as arquiteturas:
+\begin{enumerate}
+  \item \textbf{Colapso do ALOHA-RDC~10\% (\textbf{C1}) por surdez do receptor:} sem \textit{strobing} unicast, cada tentativa encontra o vizinho acordado em apenas $\sim 9{,}8$\% do tempo. Em 8~s, N5 e N4 (1~salto) entregam $36{,}0$\% e $17{,}3$\%, enquanto os nós \textit{multi-hop} colapsam (\textbf{N3:} $2{,}7$\%; \textbf{N2:} $5{,}3$\%; \textbf{N1:} \textbf{0,0\%}), derrubando $J_{\text{PDR}}$ para $0{,}421$ e elevando a latência para $43{,}2$~s;
+  \item \textbf{Efeito isolado do CCA sob rádio \textit{Always-On} (\textbf{B\_ON~$\times$~C2}):} com CCA e \textit{backoff} exponencial, \textbf{B\_ON} mantém $100{,}00 \pm 0{,}00$\% de PDR em 4~s, 8~s e 30~s com latência de $261$--$346$~ms. Sem CCA, \textbf{C2} apresenta perdas residuais ($98{,}80$\% em 4~s; $99{,}73$\% em 8~s; $99{,}27$\% em 30~s) e latência \textbf{1,9$\times$ a 2,9$\times$ maior} ($753 \pm 438$~ms em 4~s; $746 \pm 648$~ms em 8~s; $577 \pm 187$~ms em 30~s). Em 1~s, \textbf{C2} ($76{,}5$\%) supera \textbf{B\_ON} ($68{,}0$\%) na média porque o \textit{backoff} uniforme do \texttt{aloha.c} espalha retransmissões pós-\texttt{NoACK} melhor que \texttt{CSMA\_MIN\_BE=0} sobre \texttt{nullrdc}, mas penaliza severamente o nó \textbf{N2} ($24{,}4$\% vs. $48{,}9$\% em \textbf{B\_ON}, Fig.~\ref{fig:pdr_jain}(d));
+  \item \textbf{Compromisso operacional em \textbf{B} (CSMA/ContikiMAC~8~Hz):} embora o \textit{strobing} sature os \textit{relays} em 1--2~s ($40{,}99$\% e $67{,}54$\%), \textbf{B} alcança $98{,}67 \pm 0{,}82$\% em 4~s e \textbf{100,00 $\pm$ 0,00\% em 8~s} ($99{,}64 \pm 0{,}81$\% em 30~s), com $J_{\text{PDR}} = 1{,}000$, latência de $1307 \pm 157$~ms e consumo total \textbf{9,5$\times$ menor} que \textbf{B\_ON}/\textbf{C2};
+  \item \textbf{Coerência por construção em \textbf{A~$\times$~B}:} por compartilharem exatamente os mesmos traços de rede, \textbf{A} e \textbf{B} possuem idênticos valores de PDR e saltos em cada semente, diferindo apenas pelo termo determinístico $\bar{h}\cdot 43{,}50$~ms na latência.
+\end{enumerate}
 
-\begin{figure*}[!t]
+\subsection{Contadores Físicos Harmonizados e Modelo Canônico 7~kbps}
+\label{sec:res_mac}
+A Tabela~\ref{tab:mac_stats} e a Fig.~\ref{fig:mac_7kbps} apresentam os contadores físicos harmonizados de RDC/rádio e o modelo canônico~\eqref{eq:aloha} com $\lambda_0$ e $\lambda_{\text{ar}}$.
+
+\begin{figure*}[t]
 \centering
-\includegraphics[width=0.90\linewidth]{06_comparativo_subaquatico_vs_superficie_mrm.pdf}
+\includegraphics[width=0.86\linewidth]{06_comparativo_subaquatico_vs_superficie_mrm.pdf}
 \caption{Separação entre efeito de canal/topologia (\textbf{REF~$\times$~A}) e efeito do hardware acústico (\textbf{A~$\times$~B}) sobre $n = 5$ sementes: (a)~PDR (coincidente por construção entre \textbf{A} e \textbf{B}); (b)~energia total dos 6 nós em escala logarítmica.}
 \label{fig:sub_vs_sup}
 \end{figure*}
 
-\subsection{Comparativo com Guilherme~(2024) e Autonomia Dupla}
-A Tabela~\ref{tab:guilherme} e a Fig.~\ref{fig:guilherme} confrontam \textbf{B} em 30~s com o EvoLogics S2C~R~42/65~\cite{guilherme2024,evologics_s2c}. Contrafactualmente sobre os mesmos traços \texttt{energest} de \textbf{B}, o UWM1000 reduz $E_{\text{5sens}}$ entre 1~s e 30~s em \textbf{39,1\% a 55,4\%} vs. S2C \textit{Standby} (2,5~mW) e \textbf{68,0\% a 84,6\%} vs. S2C \textit{Listen} (145~mW) — em 30~s, de $310{,}9$~J (\textit{Listen}) ou $78{,}6$~J (\textit{Standby}) para \textbf{47,8~J}. A diferença de PDR frente aos 88\% publicados em~\cite{guilherme2024} ($99{,}64 \pm 0{,}81$\% em \textbf{B}) reflete a reestruturação do cenário MRM, plataforma Z1, \textit{jitter} e encerramento controlado de envios.
-
-\begin{table*}[!t]
+\begin{table*}[t]
 \centering
 \caption{Comparativo Nó a Nó em 30 s: LinkQuest UWM1000 (\textbf{B}, $n = 5$) vs. EvoLogics S2C R 42/65 (Contrafactual e Guilherme~\cite{guilherme2024})}
 \label{tab:guilherme}
@@ -461,12 +454,34 @@ Nó 6 & N5 (1 salto — Relay Norte)& $\mathbf{0{,}036 \pm 0{,}005}$ & 0,064~W &
 }
 \end{table*}
 
-\begin{figure*}[!t]
+Três diagnósticos emergem da instrumentação harmonizada:
+\begin{itemize}
+  \item \textbf{Simetria de transmissões e recepções no rádio:} a separação de \texttt{phy\_calls}, \texttt{phy\_ok} e \texttt{phy\_err} revela que em \textbf{B} (ContikiMAC) $12$ a $27$ chamadas intermediárias de \textit{strobe} sofrem aborto por \texttt{STXONCCA} (\texttt{phy\_err}), ao passo que em \textbf{B\_ON} (\texttt{nullrdc}) \texttt{phy\_ok} iguala \texttt{rdc\_sent} ($1085$ em 1~s; $230$ em 8~s) e \texttt{phy\_err} iguala \texttt{cca\_busy} ($48$ e $14$). Em \textbf{C1} e \textbf{C2}, tanto \texttt{cca\_busy} quanto \texttt{phy\_err} são zero em todos os intervalos. Na recepção, a diferença entre \texttt{phy\_rx} e \texttt{mac\_rx} em \textbf{B} ($467 \to 438$) e \textbf{B\_ON} ($944 \to 889$) quantifica os quadros duplicados retidos pelo RDC antes do MAC, enquanto em \textbf{C2} a ausência de filtro de duplicatas no driver \texttt{contikimac-aloha} faz todos os \textit{strobes} de \textit{broadcast} subirem ao MAC ($3057$ em 1~s);
+  \item \textbf{Bloqueios locais vs. falhas no ar e estabilidade de rota:} em \textbf{C2}, das $1425$ tentativas MAC em 1~s ($260$ em 8~s), $63$ ($11$ em 8~s) são recusadas localmente em \texttt{rdc\_blk} antes de acionar o rádio, restando $1362$ ($250$ em 8~s) envios efetivamente irradiados (\texttt{rdc\_sent}), dos quais $247$ ($39$ em 8~s) falham sem ACK no ar (\texttt{air\_noack}, $+50$\% frente aos $26$ de \textbf{B\_ON} em 8~s). Sem CCA, \textbf{C1} e \textbf{C2} sofrem \textbf{1,8 a 3,8 trocas de pai (\texttt{\#L})}, contra \textbf{0,0} em todos os intervalos de \textbf{B} e \textbf{B\_ON};
+  \item \textbf{Modelo canônico $2T$ com carga efetivamente irradiada ($\lambda_{\text{ar}}$):} na Fig.~\ref{fig:mac_7kbps}(b), sob carga inicial ($\lambda_0 = 9{,}00$~quadros/s em 1~s para $\bar{h} = 1{,}80$), $P_{\text{col}}$ em Pure ALOHA para \textbf{24~B} sobe de $1{,}37$\% (250~kbps) para \textbf{39,0\%} (7~kbps), e sob a hipótese de \textbf{43~B} sobe de $2{,}45$\% para \textbf{58,7\%} ($35{,}7$\% em 2~s; $19{,}8$\% em 4~s; $10{,}5$\% em 8~s; $2{,}9$\% em 30~s). Alimentando o modelo exclusivamente com envios irradiados ao ar (\texttt{rdc\_sent}) em \textbf{C2} ($\lambda_{\text{ar}} = 11{,}47$~quadros/s em 1~s, livres de \texttt{rdc\_blk}), $P_{\text{col}}$ a 7~kbps (43~B) alcança \textbf{67,6\% em 1~s}, \textbf{52,0\% em 2~s}, \textbf{31,5\% em 4~s} e \textbf{18,5\% em 8~s}.
+\end{itemize}
+
+\subsection{Conexão com \texorpdfstring{$E_{\text{sucesso}}$}{E\_sucesso} e Referência de Canal Aéreo}
+A Fig.~\ref{fig:esuc} relaciona a energia total à eficiência por entrega ($E_{\text{sucesso,5sens}} = E_{\text{5sens}} / N_{\text{RX}}$). Em \textbf{A}, $E_{\text{sucesso,5sens}}$ varia de $16{,}3$ a $34{,}0$~mJ/pkt; em \textbf{B}, situa-se entre $363{,}0$ e $871{,}9$~mJ/pkt ($E_{\text{sucesso,6nós}} = 775{,}6$~mJ/pkt em 8~s), atingindo o menor custo por salto em \textbf{8~s} ($E_{\text{suc,salto}} = \mathbf{267{,}5 \pm 19{,}5}$~\textbf{mJ/salto}, com 100,0\% de PDR). Em \textbf{C1}, o baixo $N_{\text{RX}}$ eleva $E_{\text{sucesso,5sens}}$ para \textbf{6004--7965~mJ/pkt} ($12{,}4\times$~\textbf{B} em 8~s), enquanto em \textbf{B\_ON} e \textbf{C2} o numerador $E_{\text{5sens}}$ faz $E_{\text{sucesso,5sens}}$ crescer até \textbf{22,64~J/pkt} e \textbf{22,85~J/pkt} em 30~s ($26{,}2\times$~\textbf{B}).
+
+\begin{figure*}[t]
 \centering
 \includegraphics[width=0.86\linewidth]{07_comparativo_mateus_evologics_vs_uwm1000.pdf}
 \caption{Comparativo frente a Guilherme~(2024)~\cite{guilherme2024} ($n = 5$): (a)~potência média por nó em 30~s; (b)~energia total contrafactual dos 5 sensores ($E_{\text{5sens}}$) entre 1~s e 30~s sobre os mesmos traços \texttt{energest}.}
 \label{fig:guilherme}
 \end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.86\linewidth]{08_escala_horas_e_autonomia_12v.pdf}
+\caption{Projeção teórica em escala de horas (1~h a 8~h, bateria LiFePO$_4$ 12~V~/~10~Ah com DoD~80\% = 345,6~kJ/nó, sem dupla contagem): (a)~energia diária dos 5 sensores sob \texttt{energest} (log); (b)~autonomia comparando \texttt{energest} e ajuste a 7~kbps (losangos em ContikiMAC 24~h; em \textit{Sleep} 8~mW ambos diferem em $\le 1$~dia).}
+\label{fig:horas}
+\end{figure*}
+
+Na Fig.~\ref{fig:sub_vs_sup}, em 8~s, passar do enlace aéreo de 1~salto (\textbf{REF}: $E_{\text{rede}} = 1{,}37 \pm 0{,}14$~J; $E_{\text{5sens}} = 0{,}90$~J) para a topologia \textit{multi-hop} do tanque mantendo perfil Z1 (\textbf{A}: $E_{\text{rede}} = 2{,}51$~J; $E_{\text{5sens}} = 1{,}74$~J) multiplica o gasto por $1{,}83\times$ ($1{,}94\times$ nos sensores), ao passo que o perfil do UWM1000 (\textbf{B}: $58{,}17$~J; $40{,}83$~J) adiciona o fator dominante de \textbf{23,2$\times$} ($23{,}4\times$ nos sensores), totalizando \textbf{42,3$\times$} em $E_{\text{rede}}$ (\textbf{45,5$\times$} em $E_{\text{5sens}}$) frente ao cenário aéreo.
+
+\subsection{Comparativo com Guilherme~(2024) e Autonomia Dupla}
+A Tabela~\ref{tab:guilherme} e a Fig.~\ref{fig:guilherme} confrontam \textbf{B} em 30~s com o EvoLogics S2C~R~42/65~\cite{guilherme2024,evologics_s2c}. Contrafactualmente sobre os mesmos traços \texttt{energest} de \textbf{B}, o UWM1000 reduz $E_{\text{5sens}}$ entre 1~s e 30~s em \textbf{39,1\% a 55,4\%} vs. S2C \textit{Standby} (2,5~mW) e \textbf{68,0\% a 84,6\%} vs. S2C \textit{Listen} (145~mW) — em 30~s, de $310{,}9$~J (\textit{Listen}) ou $78{,}6$~J (\textit{Standby}) para \textbf{47,8~J}. A diferença de PDR frente aos 88\% publicados em~\cite{guilherme2024} ($99{,}64 \pm 0{,}81$\% em \textbf{B}) reflete a reestruturação do cenário MRM, plataforma Z1, \textit{jitter} e encerramento controlado de envios.
 
 Por fim, a Tabela~\ref{tab:horas} e a Fig.~\ref{fig:horas} apresentam a \textbf{projeção teórica de autonomia} (1~h a 8~h, bateria LiFePO$_4$ 12~V~/~10~Ah, DoD~80\% = $345{,}6$~kJ/nó) integrando \textbf{lado a lado} o modelo primário \texttt{energest} e o modelo complementar ajustado a 7~kbps (43~B). Em ambos, decompõe-se $P(I) = P_{\text{bg,RDC}} + r(I)\,e_{\text{marg}}$ entre 30~s e 8~s (sem dupla contagem): em \textbf{B}, obtêm-se $P_{\text{bg,RDC}} = 14{,}73$~mW/nó e $e_{\text{marg}} = 424{,}8$~mJ/pkt ($125{,}1$~mJ/pkt em N4) sob \texttt{energest}, e $P_{\text{bg,RDC,ac}} = 14{,}22$~mW/nó e $e_{\text{marg,ac}} = 533{,}7$~mJ/pkt ($142{,}2$~mJ/pkt em N4) no ajuste a 7~kbps:
 \begin{itemize}
@@ -476,7 +491,7 @@ Por fim, a Tabela~\ref{tab:horas} e a Fig.~\ref{fig:horas} apresentam a \textbf{
   \item \textbf{CSMA + \textit{Sleep} Programado (8~mW, hipótese projetada de implementação futura com janela ativa de 10~s/ciclo):} reduz o gasto diário para $3{,}46$--$3{,}52$~kJ/dia, convergindo nos dois modelos para \textbf{491--499~dias} (\texttt{energest}) e \textbf{490--499~dias} (7~kbps) na média — e \textbf{488--498~dias} (\texttt{energest}) / \textbf{487--498~dias} (7~kbps) no nó gargalo \textbf{N4} — superando em $>91\times$ o ALOHA \textit{Always-On}.
 \end{itemize}
 
-\begin{table}[!t]
+\begin{table}[t]
 \centering
 \caption{Projeção Teórica de Autonomia em Escala de Horas (DoD 80\% = 345,6 kJ/Nó): Modelo Primário Energest vs. Ajustado 7 kbps (43 B)}
 \label{tab:horas}
@@ -496,13 +511,6 @@ Por fim, a Tabela~\ref{tab:horas} e a Fig.~\ref{fig:horas} apresentam a \textbf{
 \end{tabular}%
 }
 \end{table}
-
-\begin{figure*}[!t]
-\centering
-\includegraphics[width=0.86\linewidth]{08_escala_horas_e_autonomia_12v.pdf}
-\caption{Projeção teórica em escala de horas (1~h a 8~h, bateria LiFePO$_4$ 12~V~/~10~Ah com DoD~80\% = 345,6~kJ/nó, sem dupla contagem): (a)~energia diária dos 5 sensores sob \texttt{energest} (log); (b)~autonomia comparando \texttt{energest} e ajuste a 7~kbps (losangos em ContikiMAC 24~h; em \textit{Sleep} 8~mW ambos diferem em $\le 1$~dia).}
-\label{fig:horas}
-\end{figure*}
 
 \section{Conclusão e Trabalhos Futuros}
 \label{sec:conclusao}
