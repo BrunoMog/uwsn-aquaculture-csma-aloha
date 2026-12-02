@@ -47,6 +47,7 @@
 #include "dev/watchdog.h"
 #include "lib/random.h"
 #include "net/mac/mac-sequence.h"
+#include "net/mac/mac-stats.h"
 #include "net/netstack.h"
 #include "net/rime/rime.h"
 #include "sys/compower.h"
@@ -337,6 +338,7 @@ static int send_packet(mac_callback_t mac_callback, void *mac_callback_ptr,
      instread. */
   if (NETSTACK_RADIO.receiving_packet() || NETSTACK_RADIO.pending_packet()) {
     we_are_sending = 0;
+    g_mac_stats.rdc_rx_block++;
     PRINTF("contikimac-aloha: collision receiving %d, pending %d\n",
            NETSTACK_RADIO.receiving_packet(), NETSTACK_RADIO.pending_packet());
     return MAC_TX_NOACK;
@@ -354,12 +356,14 @@ static int send_packet(mac_callback_t mac_callback, void *mac_callback_ptr,
 
   watchdog_periodic();
   if (is_broadcast) {
+    g_mac_stats.rdc_tx_sent++;
     t0 = RTIMER_NOW();
     while (RTIMER_CLOCK_LT(RTIMER_NOW(), t0 + STROBE_TIME)) {
       watchdog_periodic();
 
       rtimer_clock_t wt;
 
+      g_mac_stats.phy_tx_frames++;
       NETSTACK_RADIO.transmit(transmit_len);
       wt = RTIMER_NOW();
       while (RTIMER_CLOCK_LT(RTIMER_NOW(), wt + INTER_PACKET_INTERVAL)) {
@@ -368,6 +372,8 @@ static int send_packet(mac_callback_t mac_callback, void *mac_callback_ptr,
   } else {
     rtimer_clock_t wt;
 
+    g_mac_stats.rdc_tx_sent++;
+    g_mac_stats.phy_tx_frames++;
     NETSTACK_RADIO.transmit(transmit_len);
     wt = RTIMER_NOW();
     while (RTIMER_CLOCK_LT(RTIMER_NOW(), wt + INTER_PACKET_INTERVAL)) {
@@ -393,6 +399,7 @@ static int send_packet(mac_callback_t mac_callback, void *mac_callback_ptr,
      function. We must pass this value to the phase module before we
      return from the function.  */
   if (!is_broadcast && !got_strobe_ack) {
+    g_mac_stats.air_noack++;
     ret = MAC_TX_NOACK;
   } else {
     ret = MAC_TX_OK;
@@ -419,6 +426,7 @@ static void qsend_list(mac_callback_t sent, void *ptr,
   }
   /* Do not send during reception of a burst */
   if (we_are_receiving_burst) {
+    g_mac_stats.rdc_rx_block++;
     /* Prepare the packetbuf for callback */
     queuebuf_to_packetbuf(buf_list->buf);
     /* Return COLLISION so the MAC may try again later */
@@ -511,6 +519,7 @@ static void input_packet(void) {
          packetbuf_holds_broadcast())) {
       /* This is a regular packet that is destined to us or to the
          broadcast address. */
+      g_mac_stats.phy_rx_frames++;
 
       /* If FRAME_PENDING is set, we are receiving a packets in a burst */
       we_are_receiving_burst = packetbuf_attr(PACKETBUF_ATTR_PENDING);

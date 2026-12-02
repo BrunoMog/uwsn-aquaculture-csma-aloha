@@ -12,11 +12,20 @@
 #include "net/rime/collect.h"
 #include "sys/energest.h"
 #include "sys/rtimer.h"
+#include "lib/random.h"
 #include "dev/leds.h"
 
 #include <stdio.h>
 #include <string.h>
 #include "water_packet.h"
+
+#ifndef SIM_SEED
+#define SIM_SEED 123456UL
+#endif
+
+#ifndef SIM_DURATION_SEC
+#define SIM_DURATION_SEC 150
+#endif
 
 /* Parametros eletricos do MCU Zolertia Z1 (MSP430F2617 @ 3.6 V) */
 #define Z1_MCU_CPU_MW        1.8
@@ -97,6 +106,32 @@ static uint32_t update_sink_energy_uJ(void)
   return (uint32_t)total_energy_uJ;
 }
 
+static void print_sink_stats(const char *tag, uint32_t sink_e_uJ)
+{
+  printf("[%s] node=1 time=%lu energy_uJ=%lu tx_ms=%lu rx_ms=%lu sleep_ms=%lu cpu_ms=%lu lpm_ms=%lu mac_req=%lu mac_att=%lu mac_ok=%lu mac_noack=%lu mac_col=%lu mac_rex=%lu mac_drop=%lu phy_tx=%lu rdc_sent=%lu rdc_blk=%lu cca_busy=%lu air_noack=%lu phy_rx=%lu\n",
+         tag,
+         (unsigned long)clock_time(),
+         (unsigned long)sink_e_uJ,
+         (unsigned long)(acc_tx_s * 1000.0 + 0.5),
+         (unsigned long)(acc_rx_s * 1000.0 + 0.5),
+         (unsigned long)(acc_sleep_s * 1000.0 + 0.5),
+         (unsigned long)(acc_cpu_s * 1000.0 + 0.5),
+         (unsigned long)(acc_lpm_s * 1000.0 + 0.5),
+         (unsigned long)g_mac_stats.tx_requests,
+         (unsigned long)g_mac_stats.tx_attempts,
+         (unsigned long)g_mac_stats.tx_ok,
+         (unsigned long)g_mac_stats.tx_noack,
+         (unsigned long)g_mac_stats.tx_collision,
+         (unsigned long)g_mac_stats.tx_rexmit,
+         (unsigned long)g_mac_stats.tx_drops,
+         (unsigned long)g_mac_stats.phy_tx_frames,
+         (unsigned long)g_mac_stats.rdc_tx_sent,
+         (unsigned long)g_mac_stats.rdc_rx_block,
+         (unsigned long)g_mac_stats.cca_busy,
+         (unsigned long)g_mac_stats.air_noack,
+         (unsigned long)g_mac_stats.phy_rx_frames);
+}
+
 /* Callback acionado quando o Sink recebe um pacote de dados */
 static void recv(const linkaddr_t *originator, uint8_t seqno, uint8_t hops)
 {
@@ -140,9 +175,13 @@ AUTOSTART_PROCESSES(&water_sink_process);
 
 PROCESS_THREAD(water_sink_process, ev, data)
 {
-  static struct etimer energy_timer;
+  static struct etimer tick_timer;
+  static uint8_t sec_counter = 0;
+  static uint8_t final_logged = 0;
 
   PROCESS_BEGIN();
+
+  random_init((unsigned short)(((SIM_SEED * 31UL) ^ 1337UL) & 0xFFFFUL));
 
   {
     radio_value_t tx_mode = 0;
@@ -150,8 +189,9 @@ PROCESS_THREAD(water_sink_process, ev, data)
     if(NETSTACK_RADIO.get_value(RADIO_PARAM_TX_MODE, &tx_mode) == RADIO_RESULT_OK) {
       hw_cca = (tx_mode & RADIO_TX_MODE_SEND_ON_CCA) ? 1 : 0;
     }
-    printf("[SINK INIT] Inicializando No Coletor (Sink) na borda do tanque (modem=%s, mac=%s, rdc=%s, hw_cca=%d)...\n",
-           MODEM_NAME, NETSTACK_MAC.name, NETSTACK_RDC.name, hw_cca);
+    printf("[SINK INIT] Inicializando No Coletor (Sink) na borda do tanque (modem=%s, mac=%s, rdc=%s, hw_cca=%d, seed=%lu, dur=%d)...\n",
+           MODEM_NAME, NETSTACK_MAC.name, NETSTACK_RDC.name, hw_cca,
+           (unsigned long)SIM_SEED, SIM_DURATION_SEC);
   }
 
   collect_open(&tc, 130, COLLECT_ROUTER, &callbacks);
@@ -162,8 +202,8 @@ PROCESS_THREAD(water_sink_process, ev, data)
   printf("[SINK READY] Sink pronto para receber pacotes dos nos sensores.\n");
 
   /* Alinha a janela de medicao energetica e contadores MAC com sensores (apos 25 s) */
-  etimer_set(&energy_timer, CLOCK_SECOND * 25);
-  PROCESS_WAIT_UNTIL(etimer_expired(&energy_timer));
+  etimer_set(&tick_timer, CLOCK_SECOND * 25);
+  PROCESS_WAIT_UNTIL(etimer_expired(&tick_timer));
 
   energest_flush();
   last_cpu = energest_type_time(ENERGEST_TYPE_CPU);
@@ -173,25 +213,19 @@ PROCESS_THREAD(water_sink_process, ev, data)
   mac_stats_reset();
 
   while(1) {
-    etimer_set(&energy_timer, CLOCK_SECOND * 5);
-    PROCESS_WAIT_UNTIL(etimer_expired(&energy_timer));
+    etimer_set(&tick_timer, CLOCK_SECOND);
+    PROCESS_WAIT_UNTIL(etimer_expired(&tick_timer));
+    sec_counter++;
 
-    uint32_t sink_e_uJ = update_sink_energy_uJ();
-    printf("[SINK ENERGY] node=1 time=%lu energy_uJ=%lu tx_ms=%lu rx_ms=%lu sleep_ms=%lu cpu_ms=%lu lpm_ms=%lu mac_req=%lu mac_att=%lu mac_ok=%lu mac_noack=%lu mac_col=%lu mac_rex=%lu mac_drop=%lu\n",
-           (unsigned long)clock_time(),
-           (unsigned long)sink_e_uJ,
-           (unsigned long)(acc_tx_s * 1000.0 + 0.5),
-           (unsigned long)(acc_rx_s * 1000.0 + 0.5),
-           (unsigned long)(acc_sleep_s * 1000.0 + 0.5),
-           (unsigned long)(acc_cpu_s * 1000.0 + 0.5),
-           (unsigned long)(acc_lpm_s * 1000.0 + 0.5),
-           (unsigned long)g_mac_stats.tx_requests,
-           (unsigned long)g_mac_stats.tx_attempts,
-           (unsigned long)g_mac_stats.tx_ok,
-           (unsigned long)g_mac_stats.tx_noack,
-           (unsigned long)g_mac_stats.tx_collision,
-           (unsigned long)g_mac_stats.tx_rexmit,
-           (unsigned long)g_mac_stats.tx_drops);
+    if(!final_logged && clock_seconds() >= (unsigned long)(SIM_DURATION_SEC - 3)) {
+      uint32_t sink_e_uJ = update_sink_energy_uJ();
+      print_sink_stats("SINK FINAL", sink_e_uJ);
+      final_logged = 1;
+    } else if(sec_counter >= 5) {
+      sec_counter = 0;
+      uint32_t sink_e_uJ = update_sink_energy_uJ();
+      print_sink_stats("SINK ENERGY", sink_e_uJ);
+    }
   }
 
   PROCESS_END();

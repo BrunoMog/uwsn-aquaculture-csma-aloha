@@ -6,6 +6,14 @@ ifdef SEND_INTERVAL_SEC
 CFLAGS += -DSEND_INTERVAL_SEC=$(SEND_INTERVAL_SEC)
 endif
 
+ifdef SIM_SEED
+CFLAGS += -DSIM_SEED=$(SIM_SEED)UL
+endif
+
+ifdef SIM_DURATION_SEC
+CFLAGS += -DSIM_DURATION_SEC=$(SIM_DURATION_SEC)
+endif
+
 # Perfil energetico do transceptor:
 #   MODEM_MODE=UWM1000 (padrao) -> Modem Acustico Subaquatico LinkQuest SoundLink UWM1000
 #   MODEM_MODE=AIR              -> Radio RF 2.4 GHz nativo do Zolertia Z1 (CC2420)
