@@ -17,9 +17,9 @@ typedef struct {
   uint32_t tx_drops;       /* Packets dropped (max retries or queue full) */
   /* Camada RDC / Radio (semantica uniforme nos 4 drivers RDC) */
   uint32_t phy_tx_calls;   /* Invocations of NETSTACK_RADIO.transmit() */
-  uint32_t phy_tx_ok;      /* transmit() calls returning RADIO_TX_OK (radiated) */
+  uint32_t phy_tx_ok;      /* transmit() calls effectively radiated (RADIO_TX_OK; or RADIO_TX_NOACK if RDC_CONF_HARDWARE_ACK=1, unused on Z1) */
   uint32_t phy_tx_err;     /* transmit() calls returning COLLISION/ERR */
-  uint32_t rdc_tx_sent;    /* RDC packet sends with >= 1 RADIO_TX_OK on air */
+  uint32_t rdc_tx_sent;    /* RDC packet sends with >= 1 frame effectively radiated on air */
   uint32_t rdc_rx_block;   /* Aborted locally before TX (RX/pending/burst/rate) */
   uint32_t cca_busy;       /* Aborted by CCA channel busy */
   uint32_t air_noack;      /* Radiated unicast sends (sent_on_air) with no ACK */

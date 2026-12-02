@@ -114,7 +114,7 @@
 
 ## Tabela 4b — Eventos Físicos Harmonizados do RDC/Rádio (5 Sensores, Média n = 5)
 
-- Semântica uniforme nos 4 drivers RDC: `phy_calls` = chamadas a `NETSTACK_RADIO.transmit()`; `phy_ok` = chamadas concluídas com `RADIO_TX_OK` (quadro efetivamente irradiado); `phy_err` = chamadas abortadas com `RADIO_TX_COLLISION`/erro (`phy_calls = phy_ok + phy_err`); `rdc_sent` = envios de pacote RDC com $\ge 1$ quadro irradiado (`RADIO_TX_OK`); `rdc_blk` = bloqueios locais antes de acionar o rádio (`receiving`/`pending`/`burst`/`broadcast_rate_drop`); `cca_busy` = canal ocupado no CCA; `air_noack` = envios unicast irradiados sem ACK válido; `phy_rx` = quadros não-ACK entregues pelo rádio ao RDC (pós-filtro de endereço em hardware `ADR_DECODE` do CC2420); `mac_rx` = quadros aceitos e entregues a `NETSTACK_MAC.input()` (`phy_rx >= mac_rx`).
+- Semântica uniforme nos 4 drivers RDC: `phy_calls` = chamadas a `NETSTACK_RADIO.transmit()`; `phy_ok` = transmissões efetivamente irradiadas pelo rádio (`RADIO_TX_OK`, incluindo `RADIO_TX_NOACK` em alvos com `RDC_CONF_HARDWARE_ACK`, desativado no Z1); `phy_err` = chamadas abortadas com `RADIO_TX_COLLISION`/erro (`phy_calls = phy_ok + phy_err`); `rdc_sent` = envios de pacote RDC com $\ge 1$ quadro efetivamente irradiado no ar; `rdc_blk` = bloqueios locais antes de acionar o rádio (`receiving`/`pending`/`burst`/`broadcast_rate_drop`); `cca_busy` = canal ocupado no CCA; `air_noack` = envios unicast irradiados sem ACK válido; `phy_rx` = quadros não-ACK entregues pelo rádio ao RDC (pós-filtro de endereço em hardware `ADR_DECODE` do CC2420); `mac_rx` = quadros aceitos e entregues a `NETSTACK_MAC.input()` (`phy_rx >= mac_rx`).
 
 | Config. | Int. | phy_calls | phy_ok | phy_err | rdc_sent | rdc_blk | cca_busy | air_noack | phy_rx | mac_rx |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -179,8 +179,8 @@
 
 ## Tabela 6 — Modelo Analítico Canônico do Pure ALOHA ($P_{\text{col}} = 1 - e^{-2G}$, $G = \lambda T$): 250 kbps vs. 7 kbps, Mesmo Tamanho de Quadro
 
-- $\lambda_0 = (5/I) \cdot \bar h$ com $\bar h = 1.80$ (carga inicial ofertada, sem retransmissões); $\lambda_{\text{ar}} = (5/I) \cdot (N_{\text{rdc\_sent}}/N_{\text{TX}})$ medido em C2, usando **apenas transmissões que efetivamente ocuparam o canal com `RADIO_TX_OK`** (excluindo bloqueios locais `rdc_blk` e falhas `phy_err`).
-- Hipóteses: (i) domínio de colisão único, sem captura; (ii) chegadas aproximadas por Poisson; (iii) *beacons* do Collect e ACKs fora de $\lambda$; (iv) 43 B representa hipótese analítica de enquadramento (ao lado do *payload* puro de 24 B). Forma canônica $2T$ (sem somar $\tau_p$).
+- $\lambda_0 = (5/I) \cdot \bar h$ com $\bar h = 1.80$ (carga inicial ofertada de dados, excluindo retransmissões, *beacons* e ACKs); $\lambda_{\text{ar}} = (5/I) \cdot (N_{\text{rdc\_sent}}/N_{\text{TX}})$ medido nos 5 sensores em C2, capturando **todos os envios L2 efetivamente irradiados no ar** (dados, encaminhamentos, retransmissões e *beacons* de roteamento do Collect, excluindo bloqueios locais `rdc_blk`, falhas `phy_err`, ACKs e *beacons* do Sink).
+- Hipóteses: (i) domínio de colisão único, sem captura; (ii) chegadas aproximadas por Poisson; (iii) ACKs fora de $\lambda$ (e *beacons* fora de $\lambda_0$, mas refletidos em $\lambda_{\text{ar}}$ via `rdc_sent`); (iv) 43 B representa hipótese analítica de enquadramento (ao lado do *payload* puro de 24 B). Forma canônica $2T$ (sem somar $\tau_p$).
 
 | Int. | $\lambda_0$ (quadros/s) | $P_{\text{col}}$ 24 B @ 250 kbps (0,768 ms) | $P_{\text{col}}$ 24 B @ 7 kbps (27,43 ms) | $P_{\text{col}}$ 43 B @ 250 kbps (1,376 ms) | $P_{\text{col}}$ 43 B @ 7 kbps (49,14 ms) | $\lambda_{\text{ar}}$ (quadros/s) | **$P_{\text{col}}$ 43 B @ 7 kbps c/ $\lambda_{\text{ar}}$** |
 | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
